@@ -1,12 +1,16 @@
+/* ================================================================== */
+/*  ADMIN TITHES & OFFERINGS                                           */
+/*  Weekly 10% tithe + 10% offering on platform profit                 */
+/* ================================================================== */
+
 import { useState, useMemo } from 'react';
 import {
-  HandCoins, Users, Building2, UserCheck, TrendingUp, DollarSign,
+  HandCoins, Users, Building2, UserCheck, TrendingUp,
   Calendar, Search, Trophy, Medal, Award, Percent,
   PieChart as PieIcon, Gift, Sparkles, Wallet, Banknote,
-  CircleDollarSign, Landmark, CheckCircle, X, CreditCard,
+  Landmark, CheckCircle, X, CreditCard,
   Smartphone, Info, AlertTriangle, Receipt, Filter,
-  BarChart3, LineChart as LineIcon, ArrowDownLeft, ArrowUpRight,
-  ChevronDown, ChevronUp, Clock,
+  BarChart3, LineChart as LineIcon,
 } from 'lucide-react';
 import { useContributions } from '../../context/ContributionContext';
 import { useApp } from '../../context/AppContext';
@@ -20,7 +24,11 @@ import type { ContributionRecord, PaymentMethod, BillingEntry } from '../../type
 /*  PAYMENT METHODS                                                    */
 /* ================================================================== */
 
-const methods: { value: PaymentMethod; label: string; icon: typeof Banknote }[] = [
+const methods: {
+  value: PaymentMethod;
+  label: string;
+  icon: typeof Banknote;
+}[] = [
   { value: 'cash', label: 'Cash', icon: Banknote },
   { value: 'mpesa', label: 'M-Pesa', icon: Smartphone },
   { value: 'tigopesa', label: 'Tigo Pesa', icon: Smartphone },
@@ -33,23 +41,6 @@ const methods: { value: PaymentMethod; label: string; icon: typeof Banknote }[] 
 /* ================================================================== */
 /*  WEEK HELPERS                                                       */
 /* ================================================================== */
-
-function getWeekRange(weekKey: string): { start: Date; end: Date } | null {
-  const m = /^(\d{4})-W(\d{2})$/.exec(weekKey);
-  if (!m) return null;
-  const year = Number(m[1]);
-  const week = Number(m[2]);
-  const jan4 = new Date(Date.UTC(year, 0, 4));
-  const jan4Day = jan4.getUTCDay() || 7;
-  const week1Monday = new Date(jan4);
-  week1Monday.setUTCDate(jan4.getUTCDate() - jan4Day + 1);
-  const start = new Date(week1Monday);
-  start.setUTCDate(week1Monday.getUTCDate() + (week - 1) * 7);
-  const end = new Date(start);
-  end.setUTCDate(start.getUTCDate() + 6);
-  end.setUTCHours(23, 59, 59, 999);
-  return { start, end };
-}
 
 function computeWeeklyProfit(billing: BillingEntry[]): number {
   const now = new Date();
@@ -64,7 +55,11 @@ function computeWeeklyProfit(billing: BillingEntry[]): number {
   return billing
     .filter((b) => {
       const ts = new Date(b.timestamp).getTime();
-      return b.status === 'paid' && ts >= monday.getTime() && ts <= sunday.getTime();
+      return (
+        b.status === 'paid' &&
+        ts >= monday.getTime() &&
+        ts <= sunday.getTime()
+      );
     })
     .reduce((s, b) => s + b.amount, 0);
 }
@@ -75,8 +70,7 @@ function computeWeeklyProfit(billing: BillingEntry[]): number {
 
 export default function AdminTithes() {
   const { currency } = useApp();
-  const { isPaidThisWeek, addPayment, getByYear, getByWeek, getWeekKey, getWeekRange } =
-    useTithePayments();
+  const { isPaidThisWeek, getByYear, getWeekKey } = useTithePayments();
   const { billing } = usePayments();
 
   const {
@@ -98,7 +92,9 @@ export default function AdminTithes() {
   const [searchQuery, setSearchQuery] = useState('');
   const [filterYear, setFilterYear] = useState<string>('all');
   const [filterHost, setFilterHost] = useState<string>('all');
-  const [filterDirection, setFilterDirection] = useState<'all' | 'in' | 'out'>('all');
+  const [filterDirection, setFilterDirection] = useState<'all' | 'in' | 'out'>(
+    'all'
+  );
 
   /* payment modal state */
   const [payModal, setPayModal] = useState<{
@@ -123,7 +119,6 @@ export default function AdminTithes() {
 
   const currentYear = new Date().getFullYear();
   const yearPayments = getByYear(currentYear);
-  const currentWeekPayments = getByWeek(currentWeekKey);
 
   /* unique hosts for filter */
   const uniqueHosts = useMemo(
@@ -134,8 +129,9 @@ export default function AdminTithes() {
   /* unique years from billing */
   const billingYears = useMemo(
     () =>
-      Array.from(new Set(billing.map((b) => new Date(b.timestamp).getFullYear())))
-        .sort((a, b) => b - a),
+      Array.from(
+        new Set(billing.map((b) => new Date(b.timestamp).getFullYear()))
+      ).sort((a, b) => b - a),
     [billing]
   );
 
@@ -194,8 +190,16 @@ export default function AdminTithes() {
             color="savanna"
             sub="All hosts, guides & tourists"
             breakdown={[
-              { label: 'Net after deductions', value: netProfit, color: 'text-emerald-700' },
-              { label: 'Total deducted', value: tithe + offering, color: 'text-slate-700' },
+              {
+                label: 'Net after deductions',
+                value: netProfit,
+                color: 'text-emerald-700',
+              },
+              {
+                label: 'Total deducted',
+                value: tithe + offering,
+                color: 'text-slate-700',
+              },
             ]}
           />
 
@@ -295,10 +299,14 @@ export default function AdminTithes() {
           </div>
 
           {/* Filtered summary */}
-          {(filterYear !== 'all' || filterHost !== 'all' || filterDirection !== 'all') && (
+          {(filterYear !== 'all' ||
+            filterHost !== 'all' ||
+            filterDirection !== 'all') && (
             <div className="mt-3 pt-3 border-t border-savanna-100 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-600">
               <span>
-                <strong className="text-savanna-900">{filteredBilling.length}</strong>{' '}
+                <strong className="text-savanna-900">
+                  {filteredBilling.length}
+                </strong>{' '}
                 transactions
               </span>
               <span>
@@ -336,7 +344,11 @@ export default function AdminTithes() {
             { id: 'hosts' as const, label: 'By Host', icon: Building2 },
             { id: 'guides' as const, label: 'By Guide', icon: UserCheck },
             { id: 'tourists' as const, label: 'By Tourist', icon: Users },
-            { id: 'payments' as const, label: `Payments (${yearPayments.length})`, icon: Receipt },
+            {
+              id: 'payments' as const,
+              label: `Payments (${yearPayments.length})`,
+              icon: Receipt,
+            },
           ].map(({ id, label, icon: Icon }) => (
             <button
               key={id}
@@ -357,7 +369,6 @@ export default function AdminTithes() {
         {/* ============ TAB CONTENT ============ */}
         {tab === 'overview' && (
           <div className="space-y-5">
-            {/* Charts row 1 — profit distribution + weekly bar */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
               <ProfitDistributionChart
                 netProfit={netProfit}
@@ -371,13 +382,14 @@ export default function AdminTithes() {
               />
             </div>
 
-            {/* Charts row 2 — monthly trend + payment methods */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
               <MonthlyTrendChart byMonth={byMonth} currency={currency} />
-              <PaymentMethodsChart billing={filteredBilling} currency={currency} />
+              <PaymentMethodsChart
+                billing={filteredBilling}
+                currency={currency}
+              />
             </div>
 
-            {/* Charts row 3 — source pie + role bars */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
               <SourcePieChart bySource={bySource} currency={currency} />
               <RoleBarsChart
@@ -430,9 +442,7 @@ export default function AdminTithes() {
           />
         )}
 
-        {tab === 'payments' && (
-          <WeeklyPaymentsHistory currency={currency} />
-        )}
+        {tab === 'payments' && <WeeklyPaymentsHistory currency={currency} />}
       </div>
 
       {/* ============ PAY MODAL ============ */}
@@ -464,7 +474,13 @@ export default function AdminTithes() {
 /* ================================================================== */
 
 function HeroCard({
-  label, amount, currency, icon: Icon, color, sub, breakdown,
+  label,
+  amount,
+  currency,
+  icon: Icon,
+  color,
+  sub,
+  breakdown,
 }: {
   label: string;
   amount: number;
@@ -475,27 +491,50 @@ function HeroCard({
   breakdown: { label: string; value: number; color: string }[];
 }) {
   const colorMap = {
-    savanna: { border: 'border-savanna-300', bg: 'bg-savanna-100', text: 'text-savanna-700', bgIcon: 'text-savanna-600' },
-    emerald: { border: 'border-emerald-300', bg: 'bg-emerald-100', text: 'text-emerald-700', bgIcon: 'text-emerald-600' },
-    amber: { border: 'border-amber-300', bg: 'bg-amber-100', text: 'text-amber-700', bgIcon: 'text-amber-600' },
+    savanna: {
+      border: 'border-savanna-300',
+      bg: 'bg-savanna-100',
+      text: 'text-savanna-700',
+      bgIcon: 'text-savanna-600',
+    },
+    emerald: {
+      border: 'border-emerald-300',
+      bg: 'bg-emerald-100',
+      text: 'text-emerald-700',
+      bgIcon: 'text-emerald-600',
+    },
+    amber: {
+      border: 'border-amber-300',
+      bg: 'bg-amber-100',
+      text: 'text-amber-700',
+      bgIcon: 'text-amber-600',
+    },
   };
   const c = colorMap[color];
 
   return (
-    <div className={`bg-white rounded-2xl border-2 ${c.border} p-5 sm:p-6 relative overflow-hidden`}>
+    <div
+      className={`bg-white rounded-2xl border-2 ${c.border} p-5 sm:p-6 relative overflow-hidden`}
+    >
       <div className="absolute top-3 right-3 opacity-10">
         <Icon size={80} className={c.bgIcon} />
       </div>
       <div className="relative">
         <div className="flex items-center gap-2 mb-3">
-          <div className={`w-9 h-9 rounded-xl ${c.bg} ${c.text} flex items-center justify-center`}>
+          <div
+            className={`w-9 h-9 rounded-xl ${c.bg} ${c.text} flex items-center justify-center`}
+          >
             <Icon size={18} />
           </div>
-          <span className={`text-xs font-bold uppercase tracking-wide ${c.text}`}>
+          <span
+            className={`text-xs font-bold uppercase tracking-wide ${c.text}`}
+          >
             {label}
           </span>
         </div>
-        <div className={`text-3xl sm:text-4xl font-extrabold ${c.text} leading-tight`}>
+        <div
+          className={`text-3xl sm:text-4xl font-extrabold ${c.text} leading-tight`}
+        >
           {formatMoney(amount, currency)}
         </div>
         <div className="text-xs text-slate-500 mt-2">{sub}</div>
@@ -522,8 +561,16 @@ function HeroCard({
 /* ================================================================== */
 
 function PayCard({
-  label, weeklyAmount, yearlyAmount, currency, weekKey, icon: Icon,
-  color, percent, paid, onPay,
+  label,
+  weeklyAmount,
+  yearlyAmount,
+  currency,
+  weekKey,
+  icon: Icon,
+  color,
+  percent,
+  paid,
+  onPay,
 }: {
   label: string;
   weeklyAmount: number;
@@ -561,28 +608,38 @@ function PayCard({
   const c = colorMap[color];
 
   return (
-    <div className={`bg-white rounded-2xl border-2 ${c.border} p-5 sm:p-6 relative overflow-hidden`}>
+    <div
+      className={`bg-white rounded-2xl border-2 ${c.border} p-5 sm:p-6 relative overflow-hidden`}
+    >
       <div className="absolute top-3 right-3 opacity-10">
         <Icon size={80} className={c.text} />
       </div>
       <div className="relative">
         <div className="flex items-center justify-between gap-2 mb-3">
           <div className="flex items-center gap-2">
-            <div className={`w-9 h-9 rounded-xl ${c.bg} ${c.text} flex items-center justify-center`}>
+            <div
+              className={`w-9 h-9 rounded-xl ${c.bg} ${c.text} flex items-center justify-center`}
+            >
               <Icon size={18} />
             </div>
-            <span className={`text-xs font-bold uppercase tracking-wide ${c.text}`}>
+            <span
+              className={`text-xs font-bold uppercase tracking-wide ${c.text}`}
+            >
               {label}
             </span>
           </div>
           {paid && (
-            <span className={`inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full uppercase ${c.paidBg} ${c.paidText}`}>
+            <span
+              className={`inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full uppercase ${c.paidBg} ${c.paidText}`}
+            >
               <CheckCircle size={11} /> Paid
             </span>
           )}
         </div>
 
-        <div className={`text-3xl sm:text-4xl font-extrabold ${c.text} leading-tight`}>
+        <div
+          className={`text-3xl sm:text-4xl font-extrabold ${c.text} leading-tight`}
+        >
           {formatMoney(weeklyAmount, currency)}
         </div>
         <div className="flex items-center gap-1.5 mt-2 text-xs text-slate-500 flex-wrap">
@@ -604,7 +661,9 @@ function PayCard({
             />
           </div>
           <div className="flex justify-between text-[10px] text-slate-500 mt-1.5">
-            <span>{percent}% {color === 'emerald' ? 'tithe' : 'offering'}</span>
+            <span>
+              {percent}% {color === 'emerald' ? 'tithe' : 'offering'}
+            </span>
             <span>{100 - percent}% retained</span>
           </div>
         </div>
@@ -615,7 +674,9 @@ function PayCard({
             onClick={onPay}
             disabled={paid}
             className={`mt-4 w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition ${
-              paid ? `${c.paidBg} ${c.paidText} cursor-not-allowed` : `${c.button} text-white`
+              paid
+                ? `${c.paidBg} ${c.paidText} cursor-not-allowed`
+                : `${c.button} text-white`
             }`}
           >
             {paid ? (
@@ -624,7 +685,8 @@ function PayCard({
               </>
             ) : (
               <>
-                <HandCoins size={16} /> Pay This Week's {color === 'emerald' ? 'Tithe' : 'Offering'}
+                <HandCoins size={16} /> Pay This Week's{' '}
+                {color === 'emerald' ? 'Tithe' : 'Offering'}
               </>
             )}
           </button>
@@ -639,7 +701,10 @@ function PayCard({
 /* ================================================================== */
 
 function ProfitDistributionChart({
-  netProfit, tithe, offering, currency,
+  netProfit,
+  tithe,
+  offering,
+  currency,
 }: {
   netProfit: number;
   tithe: number;
@@ -651,7 +716,6 @@ function ProfitDistributionChart({
   const tithePct = (tithe / total) * 100;
   const offPct = (offering / total) * 100;
 
-  /* SVG donut */
   const radius = 70;
   const circ = 2 * Math.PI * radius;
 
@@ -671,7 +735,6 @@ function ProfitDistributionChart({
       </h3>
 
       <div className="flex flex-col sm:flex-row items-center gap-5">
-        {/* Donut */}
         <div className="relative w-40 h-40 shrink-0">
           <svg viewBox="0 0 160 160" className="w-full h-full -rotate-90">
             {segments.map((seg, i) => {
@@ -702,7 +765,6 @@ function ProfitDistributionChart({
           </div>
         </div>
 
-        {/* Legend */}
         <div className="flex-1 space-y-2 w-full">
           {segments.map((s) => (
             <div key={s.label} className="flex items-center justify-between gap-2">
@@ -717,7 +779,9 @@ function ProfitDistributionChart({
                 <div className="text-xs font-bold text-savanna-900">
                   {formatMoney(s.value, currency)}
                 </div>
-                <div className="text-[10px] text-slate-500">{s.pct.toFixed(1)}%</div>
+                <div className="text-[10px] text-slate-500">
+                  {s.pct.toFixed(1)}%
+                </div>
               </div>
             </div>
           ))}
@@ -732,12 +796,12 @@ function ProfitDistributionChart({
 /* ================================================================== */
 
 function WeeklyBarChart({
-  billing, currency,
+  billing,
+  currency,
 }: {
   billing: BillingEntry[];
   currency: string;
 }) {
-  /* group billing by ISO week (from timestamp) */
   const weeklyData = useMemo(() => {
     const map = new Map<string, { in: number; out: number; weekKey: string }>();
     billing
@@ -751,7 +815,10 @@ function WeeklyBarChart({
         const year = monday.getFullYear();
         const startOfYear = new Date(year, 0, 1);
         const weekNum = Math.ceil(
-          ((monday.getTime() - startOfYear.getTime()) / 86400000 + startOfYear.getDay() + 1) / 7
+          ((monday.getTime() - startOfYear.getTime()) / 86400000 +
+            startOfYear.getDay() +
+            1) /
+            7
         );
         const weekKey = `${year}-W${String(weekNum).padStart(2, '0')}`;
         const existing = map.get(weekKey) ?? { in: 0, out: 0, weekKey };
@@ -759,13 +826,12 @@ function WeeklyBarChart({
         else existing.out += b.amount;
         map.set(weekKey, existing);
       });
-    return Array.from(map.values()).sort((a, b) => a.weekKey.localeCompare(b.weekKey));
+    return Array.from(map.values()).sort((a, b) =>
+      a.weekKey.localeCompare(b.weekKey)
+    );
   }, [billing]);
 
-  const maxVal = Math.max(
-    ...weeklyData.flatMap((w) => [w.in, w.out]),
-    1
-  );
+  const maxVal = Math.max(...weeklyData.flatMap((w) => [w.in, w.out]), 1);
 
   return (
     <div className="bg-white rounded-2xl border border-savanna-200 p-4 sm:p-6">
@@ -777,7 +843,9 @@ function WeeklyBarChart({
       {weeklyData.length === 0 ? (
         <div className="text-center py-8">
           <BarChart3 size={32} className="mx-auto text-savanna-300 mb-2" />
-          <p className="text-xs text-slate-500">No data for the current filters.</p>
+          <p className="text-xs text-slate-500">
+            No data for the current filters.
+          </p>
         </div>
       ) : (
         <>
@@ -789,7 +857,10 @@ function WeeklyBarChart({
                 <div
                   key={w.weekKey}
                   className="flex-1 flex items-end justify-center gap-0.5 min-w-[30px]"
-                  title={`${w.weekKey} · In: ${formatMoney(w.in, currency)}, Out: ${formatMoney(w.out, currency)}`}
+                  title={`${w.weekKey} · In: ${formatMoney(
+                    w.in,
+                    currency
+                  )}, Out: ${formatMoney(w.out, currency)}`}
                 >
                   <div
                     className="bg-emerald-500 rounded-t w-2 sm:w-3 transition-all hover:bg-emerald-600"
@@ -804,7 +875,6 @@ function WeeklyBarChart({
             })}
           </div>
 
-          {/* Legend */}
           <div className="flex items-center justify-center gap-4 mt-3 text-[10px] text-slate-600">
             <div className="flex items-center gap-1.5">
               <span className="w-2.5 h-2.5 rounded-sm bg-emerald-500" />
@@ -822,11 +892,12 @@ function WeeklyBarChart({
 }
 
 /* ================================================================== */
-/*  CHART 3: Monthly Trend (line-style bars)                           */
+/*  CHART 3: Monthly Trend                                             */
 /* ================================================================== */
 
 function MonthlyTrendChart({
-  byMonth, currency,
+  byMonth,
+  currency,
 }: {
   byMonth: { period: string; amount: number }[];
   currency: string;
@@ -842,7 +913,10 @@ function MonthlyTrendChart({
           Monthly Profit Trend
         </h3>
         <span className="text-xs text-slate-500">
-          Total: <strong className="text-savanna-900">{formatMoney(total, currency)}</strong>
+          Total:{' '}
+          <strong className="text-savanna-900">
+            {formatMoney(total, currency)}
+          </strong>
         </span>
       </div>
 
@@ -853,15 +927,37 @@ function MonthlyTrendChart({
         </div>
       ) : (
         <>
-          {/* SVG line chart */}
           <div className="h-40">
-            <svg viewBox="0 0 400 160" className="w-full h-full" preserveAspectRatio="none">
-              {/* Grid lines */}
-              <line x1="0" y1="40" x2="400" y2="40" stroke="#f4d9ab" strokeWidth="0.5" />
-              <line x1="0" y1="80" x2="400" y2="80" stroke="#f4d9ab" strokeWidth="0.5" />
-              <line x1="0" y1="120" x2="400" y2="120" stroke="#f4d9ab" strokeWidth="0.5" />
+            <svg
+              viewBox="0 0 400 160"
+              className="w-full h-full"
+              preserveAspectRatio="none"
+            >
+              <line
+                x1="0"
+                y1="40"
+                x2="400"
+                y2="40"
+                stroke="#f4d9ab"
+                strokeWidth="0.5"
+              />
+              <line
+                x1="0"
+                y1="80"
+                x2="400"
+                y2="80"
+                stroke="#f4d9ab"
+                strokeWidth="0.5"
+              />
+              <line
+                x1="0"
+                y1="120"
+                x2="400"
+                y2="120"
+                stroke="#f4d9ab"
+                strokeWidth="0.5"
+              />
 
-              {/* Area fill */}
               <defs>
                 <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
                   <stop offset="0%" stopColor="#dd8327" stopOpacity="0.4" />
@@ -880,7 +976,6 @@ function MonthlyTrendChart({
                 fill="url(#areaGrad)"
               />
 
-              {/* Line */}
               <polyline
                 points={byMonth
                   .map(
@@ -897,7 +992,6 @@ function MonthlyTrendChart({
                 strokeLinejoin="round"
               />
 
-              {/* Points */}
               {byMonth.map((m, i) => (
                 <circle
                   key={i}
@@ -912,7 +1006,6 @@ function MonthlyTrendChart({
             </svg>
           </div>
 
-          {/* X-axis labels */}
           <div className="flex justify-between mt-2 text-[10px] text-slate-500">
             {byMonth.map((m, i) => (
               <span key={i} className="text-center">
@@ -931,7 +1024,8 @@ function MonthlyTrendChart({
 /* ================================================================== */
 
 function PaymentMethodsChart({
-  billing, currency,
+  billing,
+  currency,
 }: {
   billing: BillingEntry[];
   currency: string;
@@ -956,6 +1050,7 @@ function PaymentMethodsChart({
 
   const colorForMethod = (method: PaymentMethod): string => {
     const map: Record<PaymentMethod, string> = {
+      wallet: 'bg-savanna-500',
       cash: 'bg-savanna-500',
       mpesa: 'bg-emerald-500',
       tigopesa: 'bg-blue-500',
@@ -983,7 +1078,8 @@ function PaymentMethodsChart({
         <div className="space-y-3">
           {data.map((d) => {
             const pct = (d.amount / total) * 100;
-            const Icon = methods.find((m) => m.value === d.method)?.icon ?? Banknote;
+            const Icon =
+              methods.find((m) => m.value === d.method)?.icon ?? Banknote;
             return (
               <div key={d.method}>
                 <div className="flex items-center justify-between gap-2 mb-1.5">
@@ -1004,7 +1100,9 @@ function PaymentMethodsChart({
                 </div>
                 <div className="w-full h-2 rounded-full bg-savanna-100 overflow-hidden">
                   <div
-                    className={`h-full ${colorForMethod(d.method)} rounded-full transition-all`}
+                    className={`h-full ${colorForMethod(
+                      d.method
+                    )} rounded-full transition-all`}
                     style={{ width: `${(d.amount / max) * 100}%` }}
                   />
                 </div>
@@ -1025,13 +1123,21 @@ function PaymentMethodsChart({
 /* ================================================================== */
 
 function SourcePieChart({
-  bySource, currency,
+  bySource,
+  currency,
 }: {
   bySource: { source: string; amount: number; count: number }[];
   currency: string;
 }) {
   const total = bySource.reduce((s, d) => s + d.amount, 0) || 1;
-  const colors = ['#dd8327', '#059669', '#0891b2', '#8b5cf6', '#ec4899', '#f59e0b'];
+  const colors = [
+    '#dd8327',
+    '#059669',
+    '#0891b2',
+    '#8b5cf6',
+    '#ec4899',
+    '#f59e0b',
+  ];
 
   return (
     <div className="bg-white rounded-2xl border border-savanna-200 p-4 sm:p-6">
@@ -1047,7 +1153,6 @@ function SourcePieChart({
         </div>
       ) : (
         <div className="space-y-3">
-          {/* Stacked horizontal bar */}
           <div className="flex w-full h-4 rounded-full overflow-hidden">
             {bySource.map((s, i) => (
               <div
@@ -1062,10 +1167,12 @@ function SourcePieChart({
             ))}
           </div>
 
-          {/* Legend */}
           <div className="space-y-2 mt-4">
             {bySource.map((s, i) => (
-              <div key={s.source} className="flex items-center justify-between gap-2">
+              <div
+                key={s.source}
+                className="flex items-center justify-between gap-2"
+              >
                 <div className="flex items-center gap-2 min-w-0">
                   <span
                     className="w-3 h-3 rounded-sm shrink-0"
@@ -1100,7 +1207,10 @@ function SourcePieChart({
 /* ================================================================== */
 
 function RoleBarsChart({
-  byHostTotal, byGuideTotal, byTouristTotal, currency,
+  byHostTotal,
+  byGuideTotal,
+  byTouristTotal,
+  currency,
 }: {
   byHostTotal: number;
   byGuideTotal: number;
@@ -1109,9 +1219,24 @@ function RoleBarsChart({
 }) {
   const total = byHostTotal + byGuideTotal + byTouristTotal || 1;
   const items = [
-    { label: 'Hosts', value: byHostTotal, color: 'bg-savanna-500', icon: Building2 },
-    { label: 'Tour Guides', value: byGuideTotal, color: 'bg-pink-500', icon: UserCheck },
-    { label: 'Tourists', value: byTouristTotal, color: 'bg-ocean-500', icon: Users },
+    {
+      label: 'Hosts',
+      value: byHostTotal,
+      color: 'bg-savanna-500',
+      icon: Building2,
+    },
+    {
+      label: 'Tour Guides',
+      value: byGuideTotal,
+      color: 'bg-pink-500',
+      icon: UserCheck,
+    },
+    {
+      label: 'Tourists',
+      value: byTouristTotal,
+      color: 'bg-ocean-500',
+      icon: Users,
+    },
   ];
 
   return (
@@ -1128,16 +1253,22 @@ function RoleBarsChart({
             <div key={label}>
               <div className="flex items-center justify-between mb-2 gap-2">
                 <div className="flex items-center gap-2">
-                  <div className={`w-8 h-8 rounded-lg ${color} text-white flex items-center justify-center shrink-0`}>
+                  <div
+                    className={`w-8 h-8 rounded-lg ${color} text-white flex items-center justify-center shrink-0`}
+                  >
                     <Icon size={16} />
                   </div>
-                  <span className="font-semibold text-sm text-savanna-900">{label}</span>
+                  <span className="font-semibold text-sm text-savanna-900">
+                    {label}
+                  </span>
                 </div>
                 <div className="text-right">
                   <div className="font-bold text-sm text-savanna-900">
                     {formatMoney(value, currency)}
                   </div>
-                  <div className="text-[10px] text-slate-500">{pct.toFixed(1)}%</div>
+                  <div className="text-[10px] text-slate-500">
+                    {pct.toFixed(1)}%
+                  </div>
                 </div>
               </div>
               <div className="w-full h-2 rounded-full bg-savanna-100 overflow-hidden">
@@ -1159,7 +1290,12 @@ function RoleBarsChart({
 /* ================================================================== */
 
 function TithePaymentModal({
-  type, amount, currency, weekKey, onClose, onPaid,
+  type,
+  amount,
+  currency,
+  weekKey,
+  onClose,
+  onPaid,
 }: {
   type: 'tithe' | 'offering';
   amount: number;
@@ -1185,7 +1321,9 @@ function TithePaymentModal({
   const handlePay = () => {
     if (method !== 'cash' && !reference.trim()) {
       setError(
-        `Please enter the ${methods.find((m) => m.value === method)?.label} reference`
+        `Please enter the ${
+          methods.find((m) => m.value === method)?.label
+        } reference`
       );
       return;
     }
@@ -1219,7 +1357,9 @@ function TithePaymentModal({
           <div className="flex items-center gap-2">
             <div
               className={`w-9 h-9 rounded-xl ${
-                isTithe ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'
+                isTithe
+                  ? 'bg-emerald-100 text-emerald-700'
+                  : 'bg-amber-100 text-amber-700'
               } flex items-center justify-center`}
             >
               <Icon size={18} />
@@ -1314,12 +1454,39 @@ function TithePaymentModal({
           <div className="bg-savanna-50 rounded-xl p-3 text-xs text-slate-600 flex items-start gap-2">
             <Info size={14} className="text-savanna-600 shrink-0 mt-0.5" />
             <div>
-              {method === 'cash' && <>Pay at our Arusha office. A receipt will be issued.</>}
-              {method === 'mpesa' && <>Pay to <strong>0754 123 456</strong>. Enter the transaction code above.</>}
-              {method === 'tigopesa' && <>Pay to <strong>0754 123 456</strong>. Enter the transaction code above.</>}
-              {method === 'airtel' && <>Pay to <strong>0785 123 456</strong>. Enter the transaction code above.</>}
-              {method === 'halopesa' && <>Pay to <strong>0625 123 456</strong>. Enter the transaction code above.</>}
-              {method === 'bank' && <>CRDB Bank, Account <strong>0150-XXXX-XXXX-1234</strong>. Enter the transfer reference above.</>}
+              {method === 'cash' && (
+                <>Pay at our Arusha office. A receipt will be issued.</>
+              )}
+              {method === 'mpesa' && (
+                <>
+                  Pay to <strong>0754 123 456</strong>. Enter the transaction code
+                  above.
+                </>
+              )}
+              {method === 'tigopesa' && (
+                <>
+                  Pay to <strong>0754 123 456</strong>. Enter the transaction code
+                  above.
+                </>
+              )}
+              {method === 'airtel' && (
+                <>
+                  Pay to <strong>0785 123 456</strong>. Enter the transaction code
+                  above.
+                </>
+              )}
+              {method === 'halopesa' && (
+                <>
+                  Pay to <strong>0625 123 456</strong>. Enter the transaction code
+                  above.
+                </>
+              )}
+              {method === 'bank' && (
+                <>
+                  CRDB Bank, Account <strong>0150-XXXX-XXXX-1234</strong>. Enter
+                  the transfer reference above.
+                </>
+              )}
               {method === 'card' && <>Enter the last 4 digits of your card.</>}
             </div>
           </div>
@@ -1337,7 +1504,9 @@ function TithePaymentModal({
             type="button"
             onClick={handlePay}
             className={`flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-white text-sm font-semibold transition ${
-              isTithe ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-amber-600 hover:bg-amber-700'
+              isTithe
+                ? 'bg-emerald-600 hover:bg-emerald-700'
+                : 'bg-amber-600 hover:bg-amber-700'
             }`}
           >
             <CheckCircle size={16} /> Confirm Payment
@@ -1353,9 +1522,16 @@ function TithePaymentModal({
 /* ================================================================== */
 
 function SuccessModal({
-  data, currency, onClose,
+  data,
+  currency,
+  onClose,
 }: {
-  data: { type: 'tithe' | 'offering'; amount: number; receiptNumber: string; reference: string };
+  data: {
+    type: 'tithe' | 'offering';
+    amount: number;
+    receiptNumber: string;
+    reference: string;
+  };
   currency: string;
   onClose: () => void;
 }) {
@@ -1371,7 +1547,11 @@ function SuccessModal({
         className="bg-white rounded-3xl shadow-2xl w-full max-w-sm p-6 sm:p-8 text-center relative overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className={`absolute -top-16 -right-16 w-40 h-40 rounded-full ${isTithe ? 'bg-emerald-100/60' : 'bg-amber-100/60'}`} />
+        <div
+          className={`absolute -top-16 -right-16 w-40 h-40 rounded-full ${
+            isTithe ? 'bg-emerald-100/60' : 'bg-amber-100/60'
+          }`}
+        />
         <div className="absolute -bottom-20 -left-16 w-48 h-48 rounded-full bg-savanna-100/50" />
 
         <button
@@ -1384,9 +1564,22 @@ function SuccessModal({
         </button>
 
         <div className="relative">
-          <div className={`w-20 h-20 rounded-full ${isTithe ? 'bg-emerald-100' : 'bg-amber-100'} flex items-center justify-center mx-auto mb-4 relative`}>
-            <div className={`absolute inset-0 rounded-full animate-ping opacity-50 ${isTithe ? 'bg-emerald-100' : 'bg-amber-100'}`} />
-            <CheckCircle size={44} className={`relative z-10 ${isTithe ? 'text-emerald-600' : 'text-amber-600'}`} />
+          <div
+            className={`w-20 h-20 rounded-full ${
+              isTithe ? 'bg-emerald-100' : 'bg-amber-100'
+            } flex items-center justify-center mx-auto mb-4 relative`}
+          >
+            <div
+              className={`absolute inset-0 rounded-full animate-ping opacity-50 ${
+                isTithe ? 'bg-emerald-100' : 'bg-amber-100'
+              }`}
+            />
+            <CheckCircle
+              size={44}
+              className={`relative z-10 ${
+                isTithe ? 'text-emerald-600' : 'text-amber-600'
+              }`}
+            />
           </div>
 
           <h2 className="text-xl sm:text-2xl font-extrabold text-savanna-900 flex items-center justify-center gap-2">
@@ -1397,7 +1590,11 @@ function SuccessModal({
             Your weekly {isTithe ? 'tithe' : 'offering'} has been recorded
             <br />
             <span className="text-xs font-mono">
-              {new Date().toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' })}
+              {new Date().toLocaleDateString('en-US', {
+                weekday: 'long',
+                month: 'short',
+                day: 'numeric',
+              })}
             </span>
           </p>
 
@@ -1411,15 +1608,21 @@ function SuccessModal({
             </div>
             <div className="flex items-center justify-between">
               <span className="text-slate-500">Amount</span>
-              <span className="font-bold text-savanna-900">{formatMoney(data.amount, currency)}</span>
+              <span className="font-bold text-savanna-900">
+                {formatMoney(data.amount, currency)}
+              </span>
             </div>
             <div className="flex items-center justify-between">
               <span className="text-slate-500">Reference</span>
-              <span className="font-mono text-xs font-semibold text-savanna-900">{data.reference}</span>
+              <span className="font-mono text-xs font-semibold text-savanna-900">
+                {data.reference}
+              </span>
             </div>
             <div className="flex items-center justify-between pt-2 border-t border-savanna-200">
               <span className="text-slate-500">Receipt</span>
-              <span className="font-mono text-xs font-bold text-savanna-900">{data.receiptNumber}</span>
+              <span className="font-mono text-xs font-bold text-savanna-900">
+                {data.receiptNumber}
+              </span>
             </div>
           </div>
 
@@ -1427,7 +1630,9 @@ function SuccessModal({
             type="button"
             onClick={onClose}
             className={`mt-5 w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-white text-sm font-semibold transition ${
-              isTithe ? 'bg-emerald-600 hover:bg-emerald-700' : 'bg-amber-600 hover:bg-amber-700'
+              isTithe
+                ? 'bg-emerald-600 hover:bg-emerald-700'
+                : 'bg-amber-600 hover:bg-amber-700'
             }`}
           >
             <CheckCircle size={16} /> Done
@@ -1448,17 +1653,19 @@ function SuccessModal({
 /* ================================================================== */
 
 function WeeklyPaymentsHistory({ currency }: { currency: string }) {
-  const { payments, getByYear, getWeekRange } = useTithePayments();
-  const [selectedYear, setSelectedYear] = useState<number>(new Date().getFullYear());
+  const { payments, getByYear } = useTithePayments();
+  const [selectedYear, setSelectedYear] = useState<number>(
+    new Date().getFullYear()
+  );
 
   const years = useMemo(
-    () => Array.from(new Set(payments.map((p) => p.year))).sort((a, b) => b - a),
+    () =>
+      Array.from(new Set(payments.map((p) => p.year))).sort((a, b) => b - a),
     [payments]
   );
 
   const yearPayments = getByYear(selectedYear);
 
-  /* group by week */
   const grouped = useMemo(() => {
     return yearPayments.reduce<Record<string, typeof yearPayments>>((acc, p) => {
       const key = p.weekKey ?? `${p.year}-W??`;
@@ -1504,64 +1711,103 @@ function WeeklyPaymentsHistory({ currency }: { currency: string }) {
       {yearPayments.length === 0 ? (
         <div className="text-center py-12 bg-white rounded-2xl border border-dashed border-savanna-300">
           <Receipt size={40} className="mx-auto text-savanna-300 mb-3" />
-          <p className="text-slate-500 text-sm">No payments for {selectedYear}.</p>
+          <p className="text-slate-500 text-sm">
+            No payments for {selectedYear}.
+          </p>
         </div>
       ) : (
         <div className="space-y-4">
           {sortedKeys.map((weekKey) => {
             const weekEntries = grouped[weekKey];
-            const range = getWeekRange(weekKey);
             const weekTotal = weekEntries.reduce((s, p) => s + p.amount, 0);
             return (
-              <div key={weekKey} className="bg-white rounded-2xl border border-savanna-200 overflow-hidden">
+              <div
+                key={weekKey}
+                className="bg-white rounded-2xl border border-savanna-200 overflow-hidden"
+              >
                 <div className="px-4 py-3 bg-savanna-50 border-b border-savanna-100 flex items-center justify-between flex-wrap gap-2">
                   <div>
                     <div className="font-bold text-sm text-savanna-900 flex items-center gap-2">
                       <Calendar size={14} className="text-savanna-600" />
                       {weekKey}
                     </div>
-                    {range && (
-                      <div className="text-[11px] text-slate-500 mt-0.5">
-                        {range.start.toLocaleDateString('en-US', { month: 'short', day: 'numeric' })} –{' '}
-                        {range.end.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}
-                      </div>
-                    )}
                   </div>
                   <div className="text-right">
-                    <div className="text-[10px] text-slate-500 uppercase font-semibold">Week total</div>
-                    <div className="font-extrabold text-savanna-900">{formatMoney(weekTotal, currency)}</div>
+                    <div className="text-[10px] text-slate-500 uppercase font-semibold">
+                      Week total
+                    </div>
+                    <div className="font-extrabold text-savanna-900">
+                      {formatMoney(weekTotal, currency)}
+                    </div>
                   </div>
                 </div>
 
                 <div className="divide-y divide-savanna-100">
                   {weekEntries.map((p) => {
                     const isTithe = p.type === 'tithe';
-                    const MethodIcon = methods.find((m) => m.value === p.method)?.icon ?? Banknote;
+                    const MethodIcon =
+                      methods.find((m) => m.value === p.method)?.icon ??
+                      Banknote;
                     const dt = new Date(p.paidAt);
                     return (
-                      <div key={p.id} className="px-4 py-3 hover:bg-savanna-50 transition">
+                      <div
+                        key={p.id}
+                        className="px-4 py-3 hover:bg-savanna-50 transition"
+                      >
                         <div className="flex items-center gap-3">
-                          <div className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 ${isTithe ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}`}>
-                            {isTithe ? <Landmark size={16} /> : <Gift size={16} />}
+                          <div
+                            className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 ${
+                              isTithe
+                                ? 'bg-emerald-100 text-emerald-700'
+                                : 'bg-amber-100 text-amber-700'
+                            }`}
+                          >
+                            {isTithe ? (
+                              <Landmark size={16} />
+                            ) : (
+                              <Gift size={16} />
+                            )}
                           </div>
                           <div className="flex-1 min-w-0">
                             <div className="font-semibold text-sm text-savanna-900 capitalize">
                               {p.type} payment
                             </div>
                             <div className="text-xs text-slate-500 flex items-center gap-2 mt-0.5 flex-wrap">
-                              <span className="flex items-center gap-1"><MethodIcon size={12} /> {p.method}</span>
+                              <span className="flex items-center gap-1">
+                                <MethodIcon size={12} /> {p.method}
+                              </span>
                               <span>·</span>
                               <span className="font-mono">{p.reference}</span>
                               <span>·</span>
-                              <span className="font-mono">{p.receiptNumber}</span>
+                              <span className="font-mono">
+                                {p.receiptNumber}
+                              </span>
                             </div>
                             <div className="text-[10px] text-slate-400 mt-0.5">
-                              {dt.toLocaleDateString('en-US', { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' })} · {dt.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}
+                              {dt.toLocaleDateString('en-US', {
+                                weekday: 'short',
+                                year: 'numeric',
+                                month: 'short',
+                                day: 'numeric',
+                              })}{' '}
+                              ·{' '}
+                              {dt.toLocaleTimeString('en-US', {
+                                hour: '2-digit',
+                                minute: '2-digit',
+                              })}
                             </div>
                           </div>
                           <div className="text-right shrink-0">
-                            <div className="font-extrabold text-sm text-savanna-900">{formatMoney(p.amount, currency)}</div>
-                            <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full uppercase inline-flex items-center gap-1 ${isTithe ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}`}>
+                            <div className="font-extrabold text-sm text-savanna-900">
+                              {formatMoney(p.amount, currency)}
+                            </div>
+                            <span
+                              className={`text-[10px] font-bold px-2 py-0.5 rounded-full uppercase inline-flex items-center gap-1 ${
+                                isTithe
+                                  ? 'bg-emerald-100 text-emerald-700'
+                                  : 'bg-amber-100 text-amber-700'
+                              }`}
+                            >
                               <CheckCircle size={10} /> Paid
                             </span>
                           </div>
@@ -1584,8 +1830,15 @@ function WeeklyPaymentsHistory({ currency }: { currency: string }) {
 /* ================================================================== */
 
 function ContributorList({
-  title, description, records, total, currency, searchQuery, setSearchQuery,
-  icon: Icon, emptyMessage = 'No contributions yet.',
+  title,
+  description,
+  records,
+  total,
+  currency,
+  searchQuery,
+  setSearchQuery,
+  icon: Icon,
+  emptyMessage = 'No contributions yet.',
 }: {
   title: string;
   description: string;
@@ -1622,7 +1875,10 @@ function ContributorList({
 
       {records.length > 0 && (
         <div className="relative">
-          <Search className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={16} />
+          <Search
+            className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
+            size={16}
+          />
           <input
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
@@ -1642,21 +1898,38 @@ function ContributorList({
           {ranked.length >= 3 && (
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               {ranked.slice(0, 3).map((r, i) => (
-                <LeaderCard key={r.id} rank={i + 1} record={r} currency={currency} />
+                <LeaderCard
+                  key={r.id}
+                  rank={i + 1}
+                  record={r}
+                  currency={currency}
+                />
               ))}
             </div>
           )}
 
           <div className="bg-white rounded-2xl border border-savanna-200 overflow-hidden">
             <div className="px-4 py-3 border-b border-savanna-100 flex items-center justify-between">
-              <h3 className="font-bold text-sm text-savanna-900">All Contributors ({filtered.length})</h3>
+              <h3 className="font-bold text-sm text-savanna-900">
+                All Contributors ({filtered.length})
+              </h3>
               <span className="text-xs text-slate-500">
-                Total: {formatMoney(filtered.reduce((s, r) => s + r.amount, 0), currency)}
+                Total:{' '}
+                {formatMoney(
+                  filtered.reduce((s, r) => s + r.amount, 0),
+                  currency
+                )}
               </span>
             </div>
             <div className="divide-y divide-savanna-100">
               {ranked.map((r, idx) => (
-                <ContributorRow key={r.id} record={r} rank={idx + 1} total={total} currency={currency} />
+                <ContributorRow
+                  key={r.id}
+                  record={r}
+                  rank={idx + 1}
+                  total={total}
+                  currency={currency}
+                />
               ))}
             </div>
           </div>
@@ -1667,7 +1940,9 @@ function ContributorList({
 }
 
 function LeaderCard({
-  rank, record, currency,
+  rank,
+  record,
+  currency,
 }: {
   rank: number;
   record: ContributionRecord;
@@ -1685,14 +1960,22 @@ function LeaderCard({
   return (
     <div className={`bg-white rounded-2xl border-2 ${medalColor} p-4`}>
       <div className="flex items-center justify-between mb-3">
-        <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${medalColor}`}>
+        <div
+          className={`w-10 h-10 rounded-xl flex items-center justify-center ${medalColor}`}
+        >
           <MedalIcon size={20} />
         </div>
         <span className="text-xs font-bold text-slate-500">#{rank}</span>
       </div>
-      <div className="font-bold text-sm text-savanna-900 truncate">{record.name}</div>
-      <div className="text-[11px] text-slate-500 truncate mb-2">{record.email}</div>
-      <div className="font-extrabold text-lg text-savanna-900">{formatMoney(record.amount, currency)}</div>
+      <div className="font-bold text-sm text-savanna-900 truncate">
+        {record.name}
+      </div>
+      <div className="text-[11px] text-slate-500 truncate mb-2">
+        {record.email}
+      </div>
+      <div className="font-extrabold text-lg text-savanna-900">
+        {formatMoney(record.amount, currency)}
+      </div>
       <div className="text-[11px] text-slate-500 mt-0.5">
         {record.count} transaction{record.count === 1 ? '' : 's'}
       </div>
@@ -1701,7 +1984,10 @@ function LeaderCard({
 }
 
 function ContributorRow({
-  record, rank, total, currency,
+  record,
+  rank,
+  total,
+  currency,
 }: {
   record: ContributionRecord;
   rank: number;
@@ -1716,8 +2002,12 @@ function ContributorRow({
         {rank}
       </div>
       <div className="flex-1 min-w-0">
-        <div className="font-semibold text-sm text-savanna-900 truncate">{record.name}</div>
-        <div className="text-[11px] text-slate-500 truncate">{record.email}</div>
+        <div className="font-semibold text-sm text-savanna-900 truncate">
+          {record.name}
+        </div>
+        <div className="text-[11px] text-slate-500 truncate">
+          {record.email}
+        </div>
       </div>
       <div className="hidden sm:block text-right shrink-0">
         <div className="text-xs font-medium text-slate-600 capitalize">
@@ -1726,7 +2016,9 @@ function ContributorRow({
         <div className="text-[10px] text-slate-400">{record.period}</div>
       </div>
       <div className="text-right shrink-0 min-w-[80px]">
-        <div className="font-bold text-sm text-savanna-900">{formatMoney(record.amount, currency)}</div>
+        <div className="font-bold text-sm text-savanna-900">
+          {formatMoney(record.amount, currency)}
+        </div>
         <div className="text-[10px] text-slate-500">{pct.toFixed(1)}%</div>
       </div>
     </div>

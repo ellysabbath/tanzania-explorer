@@ -2,7 +2,7 @@ import { useState, useMemo } from 'react';
 import {
   Receipt, ArrowDownLeft, ArrowUpRight, Calendar, Search, Eye,
   X, FileText, CreditCard, Banknote, Smartphone, Building2,
-  CheckCircle, Clock, XCircle, Wallet, TrendingUp, Download,
+  CheckCircle,  Wallet, TrendingUp, Download,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useApp } from '../../context/AppContext';

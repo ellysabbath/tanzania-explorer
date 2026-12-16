@@ -1,9 +1,14 @@
+/* ================================================================== */
+/*  ADMIN BILLING HISTORY                                              */
+/*  View every billing transaction across all hosts                    */
+/* ================================================================== */
+
 import { useState, useMemo } from 'react';
 import {
   Receipt, DollarSign, ArrowDownLeft, ArrowUpRight, Calendar,
   Search, Eye, Download, X, FileText, CreditCard, Banknote,
-  Smartphone, Building2, CheckCircle, Clock, XCircle, Filter,
-  TrendingUp, Wallet, Users, Building2 as HostIcon, ChevronDown,
+  Smartphone, Building2, CheckCircle, Clock, XCircle,
+  TrendingUp, Wallet, Building2 as HostIcon,
 } from 'lucide-react';
 import { usePayments } from '../../context/PaymentContext';
 import { useHost } from '../../context/HostContext';
@@ -12,7 +17,15 @@ import { formatMoney } from '../../lib/utils';
 import type { BillingEntry, PaymentMethod } from '../../types';
 import AdminPage from './AdminPage';
 
-const methods: { value: PaymentMethod; label: string; icon: typeof Banknote }[] = [
+/* ================================================================== */
+/*  PAYMENT METHODS                                                    */
+/* ================================================================== */
+
+const methods: {
+  value: PaymentMethod;
+  label: string;
+  icon: typeof Banknote;
+}[] = [
   { value: 'cash', label: 'Cash', icon: Banknote },
   { value: 'mpesa', label: 'M-Pesa', icon: Smartphone },
   { value: 'tigopesa', label: 'Tigo Pesa', icon: Smartphone },
@@ -21,6 +34,10 @@ const methods: { value: PaymentMethod; label: string; icon: typeof Banknote }[] 
   { value: 'bank', label: 'Bank Transfer', icon: Building2 },
   { value: 'card', label: 'Card', icon: CreditCard },
 ];
+
+/* ================================================================== */
+/*  MAIN PAGE                                                          */
+/* ================================================================== */
 
 export default function AdminBillingHistory() {
   const {
@@ -35,9 +52,13 @@ export default function AdminBillingHistory() {
 
   const years = getBillingYears();
   const hosts = getAllHosts();
-  const [selectedYear, setSelectedYear] = useState<number>(years[0] ?? new Date().getFullYear());
+  const [selectedYear, setSelectedYear] = useState<number>(
+    years[0] ?? new Date().getFullYear()
+  );
   const [searchQuery, setSearchQuery] = useState('');
-  const [directionFilter, setDirectionFilter] = useState<'all' | 'in' | 'out'>('all');
+  const [directionFilter, setDirectionFilter] = useState<'all' | 'in' | 'out'>(
+    'all'
+  );
   const [hostFilter, setHostFilter] = useState<string>('all');
   const [invoiceToView, setInvoiceToView] = useState<BillingEntry | null>(null);
 
@@ -61,7 +82,6 @@ export default function AdminBillingHistory() {
   const totals = getAdminTotalByYear(selectedYear);
   const yearEntries = billing.filter((b) => b.year === selectedYear);
 
-  /* totals for filtered subset */
   const filteredTotalIn = filtered
     .filter((b) => b.direction === 'in' && b.status === 'paid')
     .reduce((s, b) => s + b.amount, 0);
@@ -79,7 +99,9 @@ export default function AdminBillingHistory() {
         {/* ============ YEAR TABS ============ */}
         <div className="flex gap-1.5 overflow-x-auto no-scrollbar">
           {years.length === 0 ? (
-            <span className="text-sm text-slate-500">No billing records yet</span>
+            <span className="text-sm text-slate-500">
+              No billing records yet
+            </span>
           ) : (
             years.map((y) => (
               <button
@@ -105,14 +127,18 @@ export default function AdminBillingHistory() {
             value={formatMoney(totals.in, currency)}
             icon={ArrowDownLeft}
             color="bg-emerald-100 text-emerald-700"
-            sub={`${yearEntries.filter((b) => b.direction === 'in').length} payouts`}
+            sub={`${
+              yearEntries.filter((b) => b.direction === 'in').length
+            } payouts`}
           />
           <StatCard
             label="Total Out (Money Paid)"
             value={formatMoney(totals.out, currency)}
             icon={ArrowUpRight}
             color="bg-red-100 text-red-700"
-            sub={`${yearEntries.filter((b) => b.direction === 'out').length} payments`}
+            sub={`${
+              yearEntries.filter((b) => b.direction === 'out').length
+            } payments`}
           />
           <StatCard
             label="Net Balance"
@@ -127,7 +153,7 @@ export default function AdminBillingHistory() {
           />
           <StatCard
             label="Transactions"
-            value={yearEntries.length}
+            value={String(yearEntries.length)}
             icon={Wallet}
             color="bg-savanna-100 text-savanna-700"
             sub={`Year ${selectedYear}`}
@@ -150,7 +176,6 @@ export default function AdminBillingHistory() {
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            {/* Host filter */}
             <div>
               <label className="block text-[11px] font-semibold text-slate-500 uppercase tracking-wide mb-1.5">
                 Host
@@ -169,7 +194,6 @@ export default function AdminBillingHistory() {
               </select>
             </div>
 
-            {/* Direction filter */}
             <div>
               <label className="block text-[11px] font-semibold text-slate-500 uppercase tracking-wide mb-1.5">
                 Direction
@@ -193,7 +217,6 @@ export default function AdminBillingHistory() {
             </div>
           </div>
 
-          {/* Filtered summary */}
           {(hostFilter !== 'all' || directionFilter !== 'all' || searchQuery) && (
             <div className="pt-3 border-t border-savanna-100 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-600">
               <span>
@@ -273,7 +296,10 @@ export default function AdminBillingHistory() {
 /* ================================================================== */
 
 function BillingRow({
-  entry, currency, propertyName, onViewInvoice,
+  entry,
+  currency,
+  propertyName,
+  onViewInvoice,
 }: {
   entry: BillingEntry;
   currency: string;
@@ -286,27 +312,26 @@ function BillingRow({
 
   const dt = new Date(entry.timestamp);
   const dateStr = dt.toLocaleDateString('en-US', {
-    year: 'numeric', month: 'short', day: 'numeric',
+    year: 'numeric',
+    month: 'short',
+    day: 'numeric',
   });
   const timeStr = dt.toLocaleTimeString('en-US', {
-    hour: '2-digit', minute: '2-digit',
+    hour: '2-digit',
+    minute: '2-digit',
   });
 
   return (
     <div className="px-4 py-4 hover:bg-savanna-50 transition">
       <div className="flex flex-col sm:flex-row items-start gap-3">
-        {/* Direction icon */}
         <div
           className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
-            isIn
-              ? 'bg-emerald-100 text-emerald-700'
-              : 'bg-red-100 text-red-700'
+            isIn ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700'
           }`}
         >
           {isIn ? <ArrowDownLeft size={18} /> : <ArrowUpRight size={18} />}
         </div>
 
-        {/* Main info */}
         <div className="flex-1 min-w-0 w-full">
           <div className="flex items-start justify-between gap-2 flex-wrap">
             <div className="min-w-0">
@@ -347,7 +372,6 @@ function BillingRow({
             </div>
           </div>
 
-          {/* Meta grid */}
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-3 text-[11px] sm:text-xs">
             <div>
               <div className="text-slate-400 uppercase tracking-wide text-[10px] font-semibold">
@@ -386,7 +410,6 @@ function BillingRow({
             </div>
           </div>
 
-          {/* Actions */}
           <div className="flex gap-2 mt-3">
             <button
               type="button"
@@ -407,7 +430,10 @@ function BillingRow({
 /* ================================================================== */
 
 function InvoiceModal({
-  entry, currency, propertyName, onClose,
+  entry,
+  currency,
+  propertyName,
+  onClose,
 }: {
   entry: BillingEntry;
   currency: string;
@@ -428,7 +454,6 @@ function InvoiceModal({
         className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl my-8 max-h-[calc(100dvh-2rem)] flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Header */}
         <div className="flex items-center justify-between p-4 sm:p-5 border-b border-savanna-200 shrink-0">
           <div className="flex items-center gap-2">
             <FileText size={20} className="text-savanna-600" />
@@ -446,22 +471,22 @@ function InvoiceModal({
           </button>
         </div>
 
-        {/* Body */}
         <div className="flex-1 overflow-y-auto p-4 sm:p-6 bg-savanna-50/50">
           <div className="bg-white rounded-2xl border border-savanna-200 p-5 sm:p-8">
-            {/* Invoice header */}
             <div className="flex flex-col sm:flex-row items-start justify-between gap-4 pb-5 border-b border-savanna-200">
               <div>
                 <div className="flex items-center gap-2 mb-1">
                   <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-savanna-500 to-amber-600 flex items-center justify-center text-white font-bold">
-                    T
+                    O
                   </div>
                   <span className="font-extrabold text-base text-savanna-900">
-                    Tanzania<span className="text-ocean-600">Explorer</span>
+                    Oppulant<span className="text-ocean-600">Travellers</span>
                   </span>
                 </div>
                 <p className="text-xs text-slate-500">Arusha, Tanzania</p>
-                <p className="text-xs text-slate-500">billing@tanzaniaexplorer.com</p>
+                <p className="text-xs text-slate-500">
+                  billing@oppulanttravellers.com
+                </p>
               </div>
               <div className="text-left sm:text-right">
                 <div className="text-xs text-slate-500 uppercase tracking-wide font-semibold">
@@ -472,18 +497,20 @@ function InvoiceModal({
                 </div>
                 <div className="text-xs text-slate-500 mt-1">
                   {dt.toLocaleDateString('en-US', {
-                    year: 'numeric', month: 'long', day: 'numeric',
+                    year: 'numeric',
+                    month: 'long',
+                    day: 'numeric',
                   })}
                 </div>
                 <div className="text-xs text-slate-500">
                   {dt.toLocaleTimeString('en-US', {
-                    hour: '2-digit', minute: '2-digit',
+                    hour: '2-digit',
+                    minute: '2-digit',
                   })}
                 </div>
               </div>
             </div>
 
-            {/* Direction banner */}
             <div
               className={`mt-5 p-4 rounded-xl flex items-center gap-3 ${
                 isIn
@@ -519,11 +546,12 @@ function InvoiceModal({
               </div>
             </div>
 
-            {/* Details */}
             <div className="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-4">
               <DetailRow label="For" value={entry.forWhat} />
               <DetailRow label="Host" value={entry.from} />
-              {propertyName && <DetailRow label="Property" value={propertyName} />}
+              {propertyName && (
+                <DetailRow label="Property" value={propertyName} />
+              )}
               <DetailRow
                 label="Method"
                 value={
@@ -559,7 +587,6 @@ function InvoiceModal({
               />
             </div>
 
-            {/* Total */}
             <div className="mt-6 pt-5 border-t-2 border-savanna-200 flex items-center justify-between">
               <span className="font-bold text-sm sm:text-base text-savanna-900">
                 Total {isIn ? 'Received' : 'Paid'}
@@ -576,20 +603,21 @@ function InvoiceModal({
 
             {entry.notes && (
               <div className="mt-4 bg-savanna-50 rounded-xl p-3 text-xs text-slate-600">
-                <div className="font-semibold text-savanna-900 mb-1">Notes</div>
+                <div className="font-semibold text-savanna-900 mb-1">
+                  Notes
+                </div>
                 {entry.notes}
               </div>
             )}
 
             <div className="mt-6 pt-4 border-t border-savanna-100 text-center text-[11px] text-slate-400">
-              Thank you for working with Tanzania Explorer.
+              Thank you for working with Oppulant Travellers.
               <br />
-              Questions? Contact billing@tanzaniaexplorer.com
+              Questions? Contact billing@oppulanttravellers.com
             </div>
           </div>
         </div>
 
-        {/* Footer */}
         <div className="flex gap-2 p-4 sm:p-5 border-t border-savanna-200 shrink-0">
           <button
             type="button"
@@ -621,7 +649,8 @@ function InvoiceModal({
 }
 
 function DetailRow({
-  label, value,
+  label,
+  value,
 }: {
   label: string;
   value: React.ReactNode;
@@ -642,8 +671,8 @@ function buildInvoiceText(
   propertyName?: string
 ): string {
   const isIn = entry.direction === 'in';
-  return `TANZANIA EXPLORER — INVOICE
-===========================
+  return `OPPULANT TRAVELLERS — INVOICE
+================================
 Invoice: ${entry.invoiceNumber}
 Date: ${new Date(entry.timestamp).toLocaleString()}
 Status: ${entry.status.toUpperCase()}
@@ -654,9 +683,12 @@ ${propertyName ? `PROPERTY: ${propertyName}\n` : ''}METHOD: ${entry.method.toUpp
 REFERENCE: ${entry.reference}
 SEGMENT: ${entry.segment ?? '-'}
 
-${isIn ? 'TOTAL RECEIVED' : 'TOTAL PAID'}: ${isIn ? '+' : '-'}${formatMoney(entry.amount, currency)}
+${isIn ? 'TOTAL RECEIVED' : 'TOTAL PAID'}: ${isIn ? '+' : '-'}${formatMoney(
+    entry.amount,
+    currency
+  )}
 
-Thank you for using Tanzania Explorer.
+Thank you for using Oppulant Travellers.
 `;
 }
 
@@ -665,7 +697,11 @@ Thank you for using Tanzania Explorer.
 /* ================================================================== */
 
 function StatCard({
-  label, value, icon: Icon, color, sub,
+  label,
+  value,
+  icon: Icon,
+  color,
+  sub,
 }: {
   label: string;
   value: string;
@@ -675,7 +711,9 @@ function StatCard({
 }) {
   return (
     <div className="bg-white rounded-2xl border border-savanna-200 p-4 sm:p-5 hover:shadow-md transition">
-      <div className={`w-10 h-10 rounded-xl flex items-center justify-center mb-3 ${color}`}>
+      <div
+        className={`w-10 h-10 rounded-xl flex items-center justify-center mb-3 ${color}`}
+      >
         <Icon size={20} />
       </div>
       <div className="text-lg sm:text-2xl font-extrabold text-savanna-900 leading-tight">

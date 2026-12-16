@@ -1,7 +1,6 @@
 import { useState, useRef } from 'react';
 import {
-  Upload, FileText, IdCard, Briefcase, User as UserIcon,
-  CheckCircle, X, AlertTriangle, Info, XCircle, Clock,
+  Upload, FileText, IdCard, X, AlertTriangle, Info, 
 } from 'lucide-react';
 import {
   fileToDataUrl, formatBytes, MAX_DOC_MB, validateFileSize,

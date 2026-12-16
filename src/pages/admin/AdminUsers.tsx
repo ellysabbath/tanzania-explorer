@@ -1,19 +1,20 @@
+/* ================================================================== */
+/*  ADMIN USERS — view all users, profiles, actions & devices          */
+/* ================================================================== */
+
 import { useState, useMemo } from 'react';
 import {
   Users, Search, Filter, ChevronRight, User as UserIcon,
   Building2, Shield, Briefcase, Compass, Mail, Globe, Wallet,
   Heart, Users as UsersIcon, Monitor, Smartphone, Tablet,
-  MapPin, Clock, Activity, X, Eye, Trash2, ChevronDown,
-  ChevronUp, History, Calendar, ExternalLink, CheckCircle,
-  Globe2, Star, Ticket, Route, MessageCircle,
+  MapPin, Clock, Activity, X,
+  History,
 } from 'lucide-react';
 import { useUsers } from '../../context/UsersContext';
 import { useActivity } from '../../context/ActivityContext';
 import { useAuth } from '../../context/AuthContext';
-import { useApp } from '../../context/AppContext';
 import { useHost } from '../../context/HostContext';
 import { usePayments } from '../../context/PaymentContext';
-import { formatMoney } from '../../lib/utils';
 import AdminPage from './AdminPage';
 import type { User, UserDevice } from '../../types';
 
@@ -58,7 +59,7 @@ function timeAgo(iso: string): string {
 
 export default function AdminUsers() {
   const { users, getUserDevices } = useUsers();
-  const { activities, getUserActivities } = useActivity();
+  const { getUserActivities } = useActivity();
   const { user: currentUser } = useAuth();
 
   const [searchQuery, setSearchQuery] = useState('');
@@ -310,7 +311,6 @@ function UserDetailModal({
   onClose: () => void;
 }) {
   const { getUserActivities } = useActivity();
-  const { currency } = useApp();
   const { bookings } = useHost();
   const { payments } = usePayments();
 
@@ -463,22 +463,12 @@ function UserDetailModal({
                 />
                 <MiniStat
                   label="Bookings"
-                  value={
-                    user.role === 'host'
-                      ? bookings.length
-                      : user.role === 'tourist'
-                      ? 0
-                      : 0
-                  }
-                  icon={Ticket}
+                  value={user.role === 'host' ? bookings.length : 0}
+                  icon={UsersIcon}
                 />
                 <MiniStat
                   label="Payments"
-                  value={
-                    user.role === 'host'
-                      ? payments.length
-                      : 0
-                  }
+                  value={user.role === 'host' ? payments.length : 0}
                   icon={Wallet}
                 />
               </div>
@@ -492,7 +482,14 @@ function UserDetailModal({
                   </h3>
                   <p className="text-xs text-slate-600">
                     This user manages properties, workers, bookings, and billing.
-                    View the <a href="/admin/hosts" className="text-savanna-700 font-semibold hover:underline">hosts page</a> for full details.
+                    View the{' '}
+                    <a
+                      href="/admin/hosts"
+                      className="text-savanna-700 font-semibold hover:underline"
+                    >
+                      hosts page
+                    </a>{' '}
+                    for full details.
                   </p>
                 </div>
               )}
@@ -504,7 +501,8 @@ function UserDetailModal({
                     Guide Account
                   </h3>
                   <p className="text-xs text-slate-600">
-                    Tour guide offering services. Full profile available on the guides page.
+                    Tour guide offering services. Full profile available on the
+                    guides page.
                   </p>
                 </div>
               )}

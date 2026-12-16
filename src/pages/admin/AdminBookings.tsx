@@ -1,8 +1,8 @@
-import { Calendar, Users, CheckCircle, XCircle, Building2, DollarSign } from 'lucide-react';
+import { Calendar, Users, CheckCircle, XCircle } from 'lucide-react';
 import { useHost } from '../../context/HostContext';
 import { useApp } from '../../context/AppContext';
 import { formatMoney } from '../../lib/utils';
-import { Link } from 'react-router-dom';
+
 
 export default function AdminBookings() {
   const { properties, bookings, updateBooking } = useHost();

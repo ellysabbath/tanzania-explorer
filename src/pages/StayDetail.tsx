@@ -2,8 +2,7 @@ import { useState } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import {
   ArrowLeft, Star, MapPin, Wifi, Coffee, Waves, Users, BedDouble,
-  CheckCircle, Clock, Shield, Ban, Calendar, DollarSign, Phone,
-  Mail, Heart, Share2, Route, MessageCircle,
+  CheckCircle, Clock, Shield, Ban, Heart, Share2, MessageCircle,
 } from 'lucide-react';
 import { accommodations, places } from '../data/demoData';
 import { useApp } from '../context/AppContext';

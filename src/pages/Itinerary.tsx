@@ -6,15 +6,15 @@ import { useSearchParams } from 'react-router-dom';
 import { useState } from 'react';
 import {
   Route, Plus, Trash2, Share2, MapPin, Save, CheckCircle, Star,
-  X, Download, Camera, ThumbsUp, Calendar, DollarSign, Info,
-  ChevronDown, ChevronUp, Eye, Sparkles, PartyPopper,
+  X, Camera,  Calendar,  Info,
+  ChevronDown, ChevronUp, Eye, PartyPopper,
 } from 'lucide-react';
 import { places } from '../data/demoData';
 import { useApp } from '../context/AppContext';
 import { useActivity } from '../context/ActivityContext';
 import { useNotifications } from '../context/NotificationContext';
 import { uid, formatMoney } from '../lib/utils';
-import { fileToDataUrl, formatBytes, MAX_IMAGE_MB, validateFileSize } from '../lib/fileUpload';
+import { fileToDataUrl, MAX_IMAGE_MB, validateFileSize } from '../lib/fileUpload';
 import type { Itinerary, ItineraryItem } from '../types';
 import Container from '../components/Container';
 
@@ -818,7 +818,7 @@ function CompleteTripModal({
 
 function ViewItineraryModal({
   itinerary,
-  currency,
+  
   onClose,
   onComplete,
 }: {

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import {
   CreditCard, DollarSign, CheckCircle, Clock, XCircle, Receipt,
-  Banknote, Smartphone, Building2, Info, AlertTriangle, X, ArrowRight,
+  Banknote, Smartphone, Building2, Info, AlertTriangle, X,
   Sparkles, PartyPopper,
 } from 'lucide-react';
 import { useHost } from '../../context/HostContext';

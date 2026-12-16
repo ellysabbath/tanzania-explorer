@@ -1,5 +1,5 @@
 import { Link, useLocation } from 'react-router-dom';
-import { Compass, Map, Calculator, Route, Users, BedDouble, Info, User as UserIcon, LogOut, Menu, X, Shield } from 'lucide-react';
+import { Compass, Map, Calculator, Route, Users, BedDouble, Info, User as UserIcon, LogOut, Menu, X } from 'lucide-react';
 import { useState } from 'react';
 import { useAuth } from '../context/AuthContext';
 

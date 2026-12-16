@@ -5,9 +5,9 @@
 import { useState, useMemo } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
-  User as UserIcon, Mail, Lock, Shield, Users, BedDouble, Compass,
-  Phone, Globe, MapPin, Eye, EyeOff, CheckCircle, XCircle,
-  AlertTriangle, FileText, Info, Gift, ChevronDown, ArrowRight,
+  User as UserIcon, Mail, Lock,Users, BedDouble, Compass,
+  Phone, Globe,Eye, EyeOff, CheckCircle, XCircle,
+  AlertTriangle, Info, Gift, ChevronDown, ArrowRight,
   X, ScrollText,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';

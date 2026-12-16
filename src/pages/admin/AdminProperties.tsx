@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import {
-  BedDouble, MapPin, FileText, CheckCircle, XCircle, Clock,
-  Paperclip, Eye, Download, Filter, X, Building2, User as UserIcon,
+  BedDouble, MapPin, FileText, CheckCircle, XCircle,
+  Paperclip, Eye, Download, X, 
 } from 'lucide-react';
 import { useHost } from '../../context/HostContext';
 import { usePayments } from '../../context/PaymentContext';

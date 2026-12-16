@@ -1,15 +1,24 @@
+/* ================================================================== */
+/*  GUIDE OVERVIEW                                                     */
+/*  Guide dashboard — bookings, visitors & earnings                    */
+/* ================================================================== */
+
 import { Link } from 'react-router-dom';
 import {
-  Users, Ticket, DollarSign, TrendingUp, Calendar, Star,
-  ArrowRight, MapPin, Clock, CheckCircle, XCircle, Wallet,
+  Users, Ticket, DollarSign, TrendingUp, Calendar,
+  ArrowRight, Clock, CheckCircle, XCircle, Wallet,
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { useAuth } from '../../context/AuthContext';
 import { useGuideBilling } from '../../context/GuideBillingContext';
 import { guides } from '../../data/demoData';
 import { formatMoney } from '../../lib/utils';
-import { calculateCommission, formatCommissionRate } from '../../lib/commission';
+import { formatCommissionRate } from '../../lib/commission';
 import GuidePage from './GuidePage';
+
+/* ================================================================== */
+/*  MAIN PAGE                                                          */
+/* ================================================================== */
 
 export default function GuideOverview() {
   const { user } = useAuth();
@@ -17,15 +26,12 @@ export default function GuideOverview() {
   const { myBilling, getTotalEarned, getTotalCommissionPaid, getVisitorCount } =
     useGuideBilling();
 
-  /* find the current guide based on logged-in user (demo mapping by email) */
+  /* find the current guide based on logged-in user */
   const guide = guides.find((g) => g.name === user?.name) || guides[0];
   const guideBilling = myBilling(guide.id);
   const myBookings = bookings.filter((b) => b.guideId === guide.id);
 
   const pendingBookings = myBookings.filter((b) => b.status === 'pending');
-  const confirmedBookings = myBookings.filter(
-    (b) => b.status === 'confirmed' || b.status === 'completed'
-  );
 
   const totalEarned = getTotalEarned(guide.id);
   const totalCommission = getTotalCommissionPaid(guide.id);
@@ -38,7 +44,7 @@ export default function GuideOverview() {
       icon={TrendingUp}
     >
       <div className="space-y-6">
-        {/* Stats */}
+        {/* ============ STATS ============ */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
           <StatCard
             label="Total Bookings"
@@ -66,11 +72,11 @@ export default function GuideOverview() {
             value={formatMoney(totalCommission, currency)}
             icon={Wallet}
             color="bg-amber-100 text-amber-700"
-            sub="To Tanzania Explorer"
+            sub="To Oppulant Travellers"
           />
         </div>
 
-        {/* Quick links */}
+        {/* ============ QUICK LINKS ============ */}
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
           <QuickLink
             to="/guide/visitors"
@@ -98,7 +104,7 @@ export default function GuideOverview() {
           />
         </div>
 
-        {/* Recent bookings */}
+        {/* ============ RECENT BOOKINGS ============ */}
         <div className="bg-white rounded-2xl border border-savanna-200 p-4 sm:p-5">
           <div className="flex items-center justify-between mb-4">
             <h2 className="font-bold text-base sm:text-lg text-savanna-900 flex items-center gap-2">
@@ -127,7 +133,7 @@ export default function GuideOverview() {
           )}
         </div>
 
-        {/* Billing snapshot */}
+        {/* ============ BILLING SNAPSHOT ============ */}
         {guideBilling.length > 0 && (
           <div className="bg-white rounded-2xl border border-savanna-200 p-4 sm:p-5">
             <div className="flex items-center justify-between mb-4">
@@ -176,7 +182,11 @@ export default function GuideOverview() {
 /* ================================================================== */
 
 function StatCard({
-  label, value, icon: Icon, color, sub,
+  label,
+  value,
+  icon: Icon,
+  color,
+  sub,
 }: {
   label: string;
   value: string | number;
@@ -186,7 +196,9 @@ function StatCard({
 }) {
   return (
     <div className="bg-white rounded-2xl border border-savanna-200 p-4 sm:p-5 hover:shadow-md transition">
-      <div className={`w-10 h-10 rounded-xl flex items-center justify-center mb-3 ${color}`}>
+      <div
+        className={`w-10 h-10 rounded-xl flex items-center justify-center mb-3 ${color}`}
+      >
         <Icon size={20} />
       </div>
       <div className="text-lg sm:text-2xl font-extrabold text-savanna-900 leading-tight">
@@ -199,7 +211,10 @@ function StatCard({
 }
 
 function QuickLink({
-  to, label, icon: Icon, color,
+  to,
+  label,
+  icon: Icon,
+  color,
 }: {
   to: string;
   label: string;
@@ -211,7 +226,9 @@ function QuickLink({
       to={to}
       className="group bg-white rounded-2xl border border-savanna-200 p-3 sm:p-4 hover:shadow-md hover:border-savanna-400 transition flex flex-col items-center text-center gap-2"
     >
-      <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${color}`}>
+      <div
+        className={`w-10 h-10 rounded-xl flex items-center justify-center ${color}`}
+      >
         <Icon size={20} />
       </div>
       <span className="text-xs sm:text-sm font-semibold text-savanna-900 group-hover:text-savanna-700 transition">
@@ -222,7 +239,8 @@ function QuickLink({
 }
 
 function BookingRow({
-  booking, currency,
+  booking,
+  currency,
 }: {
   booking: import('../../types').Booking;
   currency: string;

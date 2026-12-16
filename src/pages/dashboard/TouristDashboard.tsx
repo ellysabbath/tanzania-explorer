@@ -8,8 +8,8 @@ import { Link } from 'react-router-dom';
 import {
   Calendar, MapPin, Star, Ticket, Heart, Route, Search,
   Compass, Wallet, Sparkles, Flower2, Rabbit, Bird, Squirrel,
-  TrendingUp, Award, Clock, ArrowRight, CheckCircle, XCircle,
-  Leaf, Sun, Mountain, Waves, Users as UsersIcon,
+  Clock, ArrowRight, CheckCircle, XCircle,
+  Leaf, Sun, Mountain,  Users as UsersIcon,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useApp } from '../../context/AppContext';

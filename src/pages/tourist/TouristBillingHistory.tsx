@@ -8,7 +8,7 @@ import {
   Receipt, ArrowDownLeft, ArrowUpRight, Calendar, Search, Eye,
   Download, X, FileText, CreditCard, Banknote, Smartphone, Building2,
   CheckCircle, Clock, XCircle, Wallet, TrendingUp, Printer,
-  ArrowRight, User as UserIcon, Info,
+  User as UserIcon,
 } from 'lucide-react';
 import { useTouristPayments } from '../../context/TouristPaymentContext';
 import { useAuth } from '../../context/AuthContext';
@@ -56,14 +56,24 @@ export default function TouristBillingHistory() {
     years[0] ?? new Date().getFullYear()
   );
   const [searchQuery, setSearchQuery] = useState('');
-  const [directionFilter, setDirectionFilter] = useState<'all' | 'in' | 'out'>('all');
-  const [typeFilter, setTypeFilter] = useState<'all' | TouristTransaction['type']>('all');
-  const [invoiceToView, setInvoiceToView] = useState<TouristTransaction | null>(null);
+  const [directionFilter, setDirectionFilter] = useState<'all' | 'in' | 'out'>(
+    'all'
+  );
+  const [typeFilter, setTypeFilter] = useState<
+    'all' | TouristTransaction['type']
+  >('all');
+  const [invoiceToView, setInvoiceToView] =
+    useState<TouristTransaction | null>(null);
+
+  const userName = user?.name ?? 'Guest';
+  const userEmail = user?.email ?? '';
 
   const filtered = useMemo(() => {
     return myTransactions
       .filter((t) => t.year === selectedYear)
-      .filter((t) => directionFilter === 'all' || t.direction === directionFilter)
+      .filter(
+        (t) => directionFilter === 'all' || t.direction === directionFilter
+      )
       .filter((t) => typeFilter === 'all' || t.type === typeFilter)
       .filter(
         (t) =>
@@ -93,7 +103,7 @@ export default function TouristBillingHistory() {
 
   /* ---- download a single transaction as text ---- */
   const downloadInvoice = (tx: TouristTransaction) => {
-    const content = buildInvoiceText(tx, currency, user?.name, user?.email);
+    const content = buildInvoiceText(tx, currency, userName, userEmail);
     const blob = new Blob([content], { type: 'text/plain' });
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -137,14 +147,18 @@ export default function TouristBillingHistory() {
             value={formatMoney(totalIn, currency)}
             icon={ArrowDownLeft}
             color="bg-emerald-100 text-emerald-700"
-            sub={`${yearBilling.filter((t) => t.direction === 'in').length} transactions`}
+            sub={`${
+              yearBilling.filter((t) => t.direction === 'in').length
+            } transactions`}
           />
           <StatCard
             label="Total Out"
             value={formatMoney(totalOut, currency)}
             icon={ArrowUpRight}
             color="bg-red-100 text-red-700"
-            sub={`${yearBilling.filter((t) => t.direction === 'out').length} transactions`}
+            sub={`${
+              yearBilling.filter((t) => t.direction === 'out').length
+            } transactions`}
           />
           <StatCard
             label="Net Balance"
@@ -198,7 +212,11 @@ export default function TouristBillingHistory() {
                         : 'bg-white text-savanna-800 border border-savanna-200 hover:bg-savanna-50'
                     }`}
                   >
-                    {d === 'all' ? 'All' : d === 'in' ? 'Money In' : 'Money Out'}
+                    {d === 'all'
+                      ? 'All'
+                      : d === 'in'
+                      ? 'Money In'
+                      : 'Money Out'}
                   </button>
                 ))}
               </div>
@@ -211,7 +229,9 @@ export default function TouristBillingHistory() {
               <select
                 value={typeFilter}
                 onChange={(e) =>
-                  setTypeFilter(e.target.value as 'all' | TouristTransaction['type'])
+                  setTypeFilter(
+                    e.target.value as 'all' | TouristTransaction['type']
+                  )
                 }
                 className="w-full px-3 py-2 rounded-xl border border-savanna-200 text-sm focus:outline-none focus:ring-2 focus:ring-savanna-400"
               >
@@ -225,7 +245,9 @@ export default function TouristBillingHistory() {
           </div>
 
           {/* Filtered summary */}
-          {(directionFilter !== 'all' || typeFilter !== 'all' || searchQuery) && (
+          {(directionFilter !== 'all' ||
+            typeFilter !== 'all' ||
+            searchQuery) && (
             <div className="pt-3 border-t border-savanna-100 flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-slate-600">
               <span>
                 <strong className="text-savanna-900">{filtered.length}</strong>{' '}
@@ -269,7 +291,7 @@ export default function TouristBillingHistory() {
                   key={tx.id}
                   tx={tx}
                   currency={currency}
-                  userName={user?.name ?? 'Guest'}
+                  userName={userName}
                   onViewInvoice={() => setInvoiceToView(tx)}
                   onDownload={() => downloadInvoice(tx)}
                 />
@@ -284,8 +306,8 @@ export default function TouristBillingHistory() {
         <InvoiceModal
           tx={invoiceToView}
           currency={currency}
-          userName={user?.name ?? 'Guest'}
-          userEmail={user?.email ?? ''}
+          userName={userName}
+          userEmail={userEmail}
           onClose={() => setInvoiceToView(null)}
           onDownload={() => downloadInvoice(invoiceToView)}
         />
@@ -339,7 +361,7 @@ function BillingRow({
         </div>
 
         <div className="flex-1 min-w-0 w-full">
-          {/* Top row: description + type + amount */}
+          {/* Top row */}
           <div className="flex items-start justify-between gap-2 flex-wrap">
             <div className="min-w-0">
               <div className="font-semibold text-sm text-savanna-900 flex items-center gap-1.5 flex-wrap">
@@ -354,7 +376,9 @@ function BillingRow({
                 <span className="text-slate-300">·</span>
                 <span>
                   {isIn ? 'Received by' : 'Paid by'}{' '}
-                  <span className="font-medium text-savanna-800">{userName}</span>
+                  <span className="font-medium text-savanna-800">
+                    {userName}
+                  </span>
                 </span>
               </div>
             </div>
@@ -470,7 +494,9 @@ function InvoiceModal({
   const handlePrint = () => {
     const printWindow = window.open('', '_blank', 'width=800,height=600');
     if (!printWindow) return;
-    printWindow.document.write(buildInvoiceHtml(tx, currency, userName, userEmail));
+    printWindow.document.write(
+      buildInvoiceHtml(tx, currency, userName, userEmail)
+    );
     printWindow.document.close();
     setTimeout(() => printWindow.print(), 300);
   };
@@ -510,15 +536,15 @@ function InvoiceModal({
               <div>
                 <div className="flex items-center gap-2 mb-1">
                   <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-savanna-500 to-amber-600 flex items-center justify-center text-white font-bold">
-                    T
+                    O
                   </div>
                   <span className="font-extrabold text-base text-savanna-900">
-                    Tanzania<span className="text-ocean-600">Explorer</span>
+                    Oppulant<span className="text-ocean-600">Travellers</span>
                   </span>
                 </div>
                 <p className="text-xs text-slate-500">Arusha, Tanzania</p>
                 <p className="text-xs text-slate-500">
-                  billing@tanzaniaexplorer.com
+                  billing@oppulanttravellers.com
                 </p>
               </div>
               <div className="text-left sm:text-right">
@@ -554,18 +580,20 @@ function InvoiceModal({
                   {userName}
                 </div>
                 <div className="text-xs text-slate-500">{userEmail}</div>
-                <div className="text-xs text-slate-500">Tanzania Explorer account</div>
+                <div className="text-xs text-slate-500">
+                  Oppulant Travellers account
+                </div>
               </div>
               <div className="bg-savanna-50 rounded-xl p-4">
                 <div className="text-[10px] uppercase tracking-wide text-slate-500 font-semibold mb-1">
                   {isIn ? 'Received From' : 'Paid To'}
                 </div>
                 <div className="font-bold text-savanna-900 text-sm">
-                  Tanzania Explorer
+                  Oppulant Travellers
                 </div>
                 <div className="text-xs text-slate-500">Arusha, Tanzania</div>
                 <div className="text-xs text-slate-500">
-                  billing@tanzaniaexplorer.com
+                  billing@oppulanttravellers.com
                 </div>
               </div>
             </div>
@@ -688,9 +716,9 @@ function InvoiceModal({
             </div>
 
             <div className="mt-6 pt-4 border-t border-savanna-100 text-center text-[11px] text-slate-400">
-              Thank you for using Tanzania Explorer.
+              Thank you for using Oppulant Travellers.
               <br />
-              Questions? Contact billing@tanzaniaexplorer.com
+              Questions? Contact billing@oppulanttravellers.com
             </div>
           </div>
         </div>
@@ -753,8 +781,8 @@ function buildInvoiceText(
 ): string {
   const isIn = tx.direction === 'in';
   const dt = new Date(tx.timestamp);
-  return `TANZANIA EXPLORER — INVOICE
-===========================
+  return `OPPULANT TRAVELLERS — INVOICE
+================================
 
 Invoice: ${tx.invoiceNumber}
 Date: ${dt.toLocaleString()}
@@ -773,10 +801,13 @@ Description: ${tx.description}
 Method:    ${tx.method.toUpperCase()}
 Reference: ${tx.reference}
 
-TOTAL ${isIn ? 'RECEIVED' : 'PAID'}: ${isIn ? '+' : '-'}${formatMoney(tx.amount, currency)}
+TOTAL ${isIn ? 'RECEIVED' : 'PAID'}: ${isIn ? '+' : '-'}${formatMoney(
+    tx.amount,
+    currency
+  )}
 
-Thank you for using Tanzania Explorer.
-Questions? billing@tanzaniaexplorer.com
+Thank you for using Oppulant Travellers.
+Questions? billing@oppulanttravellers.com
 `;
 }
 
@@ -829,15 +860,22 @@ function buildInvoiceHtml(
   <div class="container">
     <div class="header">
       <div>
-        <div class="logo">Tanzania<span>Explorer</span></div>
+        <div class="logo">Oppulant<span>Travellers</span></div>
         <div class="sub">Arusha, Tanzania</div>
-        <div class="sub">billing@tanzaniaexplorer.com</div>
+        <div class="sub">billing@oppulanttravellers.com</div>
       </div>
       <div class="meta">
         <div class="meta-label">Invoice Number</div>
         <div class="meta-value">${tx.invoiceNumber}</div>
-        <div class="sub">${dt.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}</div>
-        <div class="sub">${dt.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' })}</div>
+        <div class="sub">${dt.toLocaleDateString('en-US', {
+          year: 'numeric',
+          month: 'long',
+          day: 'numeric',
+        })}</div>
+        <div class="sub">${dt.toLocaleTimeString('en-US', {
+          hour: '2-digit',
+          minute: '2-digit',
+        })}</div>
       </div>
     </div>
 
@@ -850,15 +888,19 @@ function buildInvoiceHtml(
         </div>
         <div class="card">
           <div class="card-label">${isIn ? 'Received From' : 'Paid To'}</div>
-          <div class="card-name">Tanzania Explorer</div>
+          <div class="card-name">Oppulant Travellers</div>
           <div class="card-detail">Arusha, Tanzania</div>
         </div>
       </div>
     </div>
 
     <div class="banner">
-      <div class="banner-label">${isIn ? 'MONEY IN — AMOUNT RECEIVED' : 'MONEY OUT — AMOUNT PAID'}</div>
-      <div class="banner-amount">${isIn ? '+' : '−'}${formatMoney(tx.amount, currency)}</div>
+      <div class="banner-label">${
+        isIn ? 'MONEY IN — AMOUNT RECEIVED' : 'MONEY OUT — AMOUNT PAID'
+      }</div>
+      <div class="banner-amount">${
+        isIn ? '+' : '−'
+      }${formatMoney(tx.amount, currency)}</div>
     </div>
 
     <div class="details">
@@ -890,12 +932,14 @@ function buildInvoiceHtml(
 
     <div class="total">
       <div class="total-label">Total ${isIn ? 'Received' : 'Paid'}</div>
-      <div class="total-amount">${isIn ? '+' : '−'}${formatMoney(tx.amount, currency)}</div>
+      <div class="total-amount">${
+        isIn ? '+' : '−'
+      }${formatMoney(tx.amount, currency)}</div>
     </div>
 
     <div class="footer">
-      Thank you for using Tanzania Explorer.<br />
-      Questions? billing@tanzaniaexplorer.com
+      Thank you for using Oppulant Travellers.<br />
+      Questions? billing@oppulanttravellers.com
     </div>
   </div>
 </body>

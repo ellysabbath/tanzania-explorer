@@ -1,7 +1,7 @@
 import { NavLink, Outlet, Link } from 'react-router-dom';
 import {
   Shield, Users, Building2, FileCheck, Calendar, DollarSign,
-  TrendingUp, ArrowLeft, Briefcase, MessageSquare,
+  TrendingUp, ArrowLeft
 } from 'lucide-react';
 import { useHost } from '../../context/HostContext';
 import { usePayments } from '../../context/PaymentContext';

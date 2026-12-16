@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { Map, Edit, Trash2, Plus } from 'lucide-react';
 import { places } from '../../data/demoData';
-import { formatMoney } from '../../lib/utils';
+
 
 export default function AdminPlaces() {
   const [query, setQuery] = useState('');

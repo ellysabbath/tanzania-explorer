@@ -1,9 +1,13 @@
+/* ================================================================== */
+/*  TOURIST MAKE PAYMENT — checkout page                               */
+/* ================================================================== */
+
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { useState, useEffect, useMemo } from 'react';
 import {
   ArrowLeft, CreditCard, Wallet, Banknote, Smartphone, Building2,
   CheckCircle, X, Info, AlertTriangle, Sparkles, Receipt, Clock,
-  Users, Calendar, Gift, Flower2, PartyPopper,
+  Users, Calendar, Flower2, PartyPopper,
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { useTouristPayments } from '../../context/TouristPaymentContext';
@@ -11,15 +15,19 @@ import { useAuth } from '../../context/AuthContext';
 import { useActivity } from '../../context/ActivityContext';
 import { guides } from '../../data/demoData';
 import { formatMoney, uid } from '../../lib/utils';
-import { calculateCommission, formatCommissionRate } from '../../lib/commission';
+import { formatCommissionRate } from '../../lib/commission';
 import type { PaymentMethod } from '../../types';
 import Container from '../../components/Container';
 
 /* ================================================================== */
-/*  PAYMENT METHODS                                                    */
+/*  PAYMENT METHODS (excluding wallet — it's shown separately)         */
 /* ================================================================== */
 
-const methods: { value: PaymentMethod; label: string; icon: typeof Banknote }[] = [
+const methods: {
+  value: Exclude<PaymentMethod, 'wallet'>;
+  label: string;
+  icon: typeof Banknote;
+}[] = [
   { value: 'cash', label: 'Cash', icon: Banknote },
   { value: 'mpesa', label: 'M-Pesa', icon: Smartphone },
   { value: 'tigopesa', label: 'Tigo Pesa', icon: Smartphone },
@@ -30,7 +38,7 @@ const methods: { value: PaymentMethod; label: string; icon: typeof Banknote }[] 
 ];
 
 /* ================================================================== */
-/*  CONFETTI / FLOWERS CELEBRATION                                     */
+/*  CELEBRATION — falling flowers + confetti                           */
 /* ================================================================== */
 
 function Celebration() {
@@ -43,7 +51,6 @@ function Celebration() {
 
   if (!show) return null;
 
-  /* Use CSS to animate flowers + confetti dots */
   const items = Array.from({ length: 30 }, (_, i) => ({
     id: i,
     left: Math.random() * 100,
@@ -113,7 +120,7 @@ export default function TouristMakePayment() {
   const [paid, setPaid] = useState(false);
   const [showCelebration, setShowCelebration] = useState(false);
 
-  /* guard */
+  /* ---- 404 guard ---- */
   if (!booking) {
     return (
       <Container className="py-16 text-center">
@@ -142,21 +149,25 @@ export default function TouristMakePayment() {
   const commission = booking.commission ?? +(grossTotal * 0.03).toFixed(2);
   const netAmount = booking.netAmount ?? +(grossTotal - commission).toFixed(2);
 
-  const canPayFromWallet = method === 'wallet' && balance >= grossTotal;
-
+  /* ---- payment handler ---- */
   const handlePay = async () => {
     if (!user) return;
 
     if (method === 'wallet') {
       if (balance < grossTotal) {
         setError(
-          `Insufficient wallet balance. You need ${formatMoney(grossTotal - balance, currency)} more.`
+          `Insufficient wallet balance. You need ${formatMoney(
+            grossTotal - balance,
+            currency
+          )} more.`
         );
         return;
       }
     } else if (method !== 'cash' && !reference.trim()) {
       setError(
-        `Please enter the ${methods.find((m) => m.value === method)?.label} reference`
+        `Please enter the ${
+          methods.find((m) => m.value === method)?.label
+        } reference`
       );
       return;
     }
@@ -191,7 +202,7 @@ export default function TouristMakePayment() {
       /* ---- confirm booking ---- */
       updateBooking({ ...booking, status: 'confirmed' });
 
-      /* ---- log ---- */
+      /* ---- log activity ---- */
       log('booking_created', `Paid booking · ${guide?.name ?? 'Guide'}`, {
         description: `$${grossTotal} · ${formatMoney(grossTotal, currency)}`,
         link: '/tourist/billing',
@@ -219,18 +230,15 @@ export default function TouristMakePayment() {
         {showCelebration && <Celebration />}
         <Container className="py-12 max-w-2xl">
           <div className="bg-white rounded-3xl border-2 border-emerald-200 p-6 sm:p-10 text-center relative overflow-hidden">
-            {/* Decorative circles */}
-            <div className="absolute -top-20 -right-20 w-48 h-48 rounded-full bg-emerald-100/60" />
-            <div className="absolute -bottom-24 -left-20 w-56 h-56 rounded-full bg-savanna-100/50" />
+            <div className="absolute -top-20 -right-20 w-48 h-48 rounded-full bg-emerald-100/60 pointer-events-none" />
+            <div className="absolute -bottom-24 -left-20 w-56 h-56 rounded-full bg-savanna-100/50 pointer-events-none" />
 
             <div className="relative">
-              {/* Success check */}
               <div className="w-24 h-24 rounded-full bg-emerald-100 flex items-center justify-center mx-auto mb-4 relative">
                 <div className="absolute inset-0 rounded-full bg-emerald-100 animate-ping opacity-50" />
                 <CheckCircle size={56} className="text-emerald-600 relative z-10" />
               </div>
 
-              {/* Heading */}
               <h1 className="text-2xl sm:text-3xl font-extrabold text-savanna-900 flex items-center justify-center gap-2">
                 <PartyPopper size={28} className="text-amber-500" />
                 Payment Complete!
@@ -307,7 +315,6 @@ export default function TouristMakePayment() {
   /* ============ PAYMENT FORM VIEW ============ */
   return (
     <Container className="py-6 sm:py-8 max-w-4xl">
-      {/* Back */}
       <Link
         to="/guides"
         className="inline-flex items-center gap-1 text-savanna-700 font-medium hover:gap-2 transition-all text-sm sm:text-base mb-4"
@@ -316,7 +323,7 @@ export default function TouristMakePayment() {
       </Link>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        {/* LEFT — Payment form */}
+        {/* ============ LEFT — Payment form ============ */}
         <div className="lg:col-span-2 space-y-5">
           <div>
             <h1 className="text-2xl sm:text-3xl font-extrabold text-savanna-900 flex items-center gap-2">
@@ -337,6 +344,7 @@ export default function TouristMakePayment() {
                 type="button"
                 onClick={() => setError('')}
                 className="shrink-0"
+                aria-label="Dismiss error"
               >
                 <X size={14} />
               </button>
@@ -409,10 +417,7 @@ export default function TouristMakePayment() {
                 </div>
               </div>
               {method === 'wallet' && (
-                <CheckCircle
-                  size={20}
-                  className="text-savanna-600 shrink-0"
-                />
+                <CheckCircle size={20} className="text-savanna-600 shrink-0" />
               )}
             </button>
 
@@ -448,7 +453,9 @@ export default function TouristMakePayment() {
                 <label className="block text-xs font-semibold text-savanna-900 mb-1.5">
                   {method === 'cash'
                     ? 'Cash Receipt Note (optional)'
-                    : `${methods.find((m) => m.value === method)?.label} Reference`}
+                    : `${
+                        methods.find((m) => m.value === method)?.label
+                      } Reference`}
                 </label>
                 <input
                   value={reference}
@@ -466,10 +473,7 @@ export default function TouristMakePayment() {
 
             {method !== 'wallet' && (
               <div className="bg-savanna-50 rounded-xl p-3 text-xs text-slate-600 flex items-start gap-2">
-                <Info
-                  size={14}
-                  className="text-savanna-600 shrink-0 mt-0.5"
-                />
+                <Info size={14} className="text-savanna-600 shrink-0 mt-0.5" />
                 <div>
                   {method === 'cash' && (
                     <>Pay at our Arusha office. A receipt will be issued.</>
@@ -513,14 +517,13 @@ export default function TouristMakePayment() {
           </div>
         </div>
 
-        {/* RIGHT — Booking summary */}
+        {/* ============ RIGHT — Booking summary ============ */}
         <div className="lg:sticky lg:top-6 h-fit">
           <div className="bg-white rounded-2xl border border-savanna-200 p-4 sm:p-5 shadow-sm">
             <h3 className="font-bold text-base text-savanna-900 mb-4">
               Booking Summary
             </h3>
 
-            {/* Guide info */}
             {guide && (
               <div className="flex items-center gap-3 pb-4 border-b border-savanna-100">
                 <img
@@ -532,14 +535,11 @@ export default function TouristMakePayment() {
                   <div className="font-semibold text-sm text-savanna-900 truncate">
                     {guide.name}
                   </div>
-                  <div className="text-xs text-slate-500">
-                    Tour Guide
-                  </div>
+                  <div className="text-xs text-slate-500">Tour Guide</div>
                 </div>
               </div>
             )}
 
-            {/* Details */}
             <div className="space-y-2 text-sm pt-4">
               <div className="flex items-center justify-between">
                 <span className="text-slate-500 flex items-center gap-1.5">
@@ -591,10 +591,7 @@ export default function TouristMakePayment() {
             <button
               type="button"
               onClick={handlePay}
-              disabled={
-                paying ||
-                (method === 'wallet' && balance < grossTotal)
-              }
+              disabled={paying || (method === 'wallet' && balance < grossTotal)}
               className={`w-full mt-4 py-3 rounded-xl font-bold transition flex items-center justify-center gap-2 ${
                 method === 'wallet' && balance < grossTotal
                   ? 'bg-slate-200 text-slate-500 cursor-not-allowed'
@@ -618,7 +615,7 @@ export default function TouristMakePayment() {
                 to="/tourist/payments"
                 className="mt-2 block text-center text-xs text-savanna-700 font-semibold hover:underline"
               >
-                Top up your wallet →
+                Top up your wallet
               </Link>
             )}
 

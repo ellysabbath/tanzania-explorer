@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { MapPin, Users, Ticket, TrendingUp, Star } from 'lucide-react';
+import { MapPin, Users, Ticket } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { useAuth } from '../../context/AuthContext';
 import { guides, places } from '../../data/demoData';

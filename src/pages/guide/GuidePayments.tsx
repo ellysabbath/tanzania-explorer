@@ -1,15 +1,23 @@
+/* ================================================================== */
+/*  GUIDE PAYMENTS                                                     */
+/*  All payments received from visitors                                */
+/* ================================================================== */
+
 import { useState, useMemo } from 'react';
 import {
   DollarSign, TrendingUp, Wallet, ArrowDownLeft, ArrowUpRight,
-  Calendar, Search, Receipt, CheckCircle, Users,
+  Calendar, Search, Users,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useApp } from '../../context/AppContext';
 import { useGuideBilling } from '../../context/GuideBillingContext';
 import { guides } from '../../data/demoData';
 import { formatMoney } from '../../lib/utils';
-import { formatCommissionRate } from '../../lib/commission';
 import GuidePage from './GuidePage';
+
+/* ================================================================== */
+/*  MAIN PAGE                                                          */
+/* ================================================================== */
 
 export default function GuidePayments() {
   const { user } = useAuth();
@@ -45,7 +53,6 @@ export default function GuidePayments() {
 
   const yearBilling = allBilling.filter((b) => b.year === selectedYear);
   const totalGross = yearBilling.reduce((s, b) => s + b.grossAmount, 0);
-  const totalCommission = yearBilling.reduce((s, b) => s + b.commission, 0);
   const totalNet = yearBilling.reduce((s, b) => s + b.netAmount, 0);
 
   return (
@@ -55,7 +62,7 @@ export default function GuidePayments() {
       icon={DollarSign}
     >
       <div className="space-y-5">
-        {/* Year tabs */}
+        {/* ============ YEAR TABS ============ */}
         {years.length > 0 && (
           <div className="flex gap-1.5 overflow-x-auto no-scrollbar">
             {years.map((y) => (
@@ -75,7 +82,7 @@ export default function GuidePayments() {
           </div>
         )}
 
-        {/* Stats */}
+        {/* ============ STATS ============ */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
           <StatCard
             label="Total Earnings"
@@ -89,7 +96,7 @@ export default function GuidePayments() {
             value={formatMoney(getTotalCommissionPaid(guide.id), currency)}
             icon={ArrowUpRight}
             color="bg-red-100 text-red-700"
-            sub={`To Tanzania Explorer`}
+            sub="To Oppulant Travellers"
           />
           <StatCard
             label="Gross Revenue"
@@ -103,11 +110,11 @@ export default function GuidePayments() {
             value={formatMoney(totalNet, currency)}
             icon={Wallet}
             color="bg-savanna-100 text-savanna-700"
-            sub={`After commission`}
+            sub="After commission"
           />
         </div>
 
-        {/* Search */}
+        {/* ============ SEARCH ============ */}
         <div className="relative">
           <Search
             className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400"
@@ -121,7 +128,7 @@ export default function GuidePayments() {
           />
         </div>
 
-        {/* Payments list */}
+        {/* ============ PAYMENTS LIST ============ */}
         {filtered.length === 0 ? (
           <div className="text-center py-12 bg-white rounded-2xl border border-dashed border-savanna-300">
             <DollarSign size={40} className="mx-auto text-savanna-300 mb-3" />
@@ -216,8 +223,16 @@ export default function GuidePayments() {
   );
 }
 
+/* ================================================================== */
+/*  STAT CARD                                                          */
+/* ================================================================== */
+
 function StatCard({
-  label, value, icon: Icon, color, sub,
+  label,
+  value,
+  icon: Icon,
+  color,
+  sub,
 }: {
   label: string;
   value: string;
@@ -227,7 +242,9 @@ function StatCard({
 }) {
   return (
     <div className="bg-white rounded-2xl border border-savanna-200 p-4 hover:shadow-md transition">
-      <div className={`w-10 h-10 rounded-xl flex items-center justify-center mb-3 ${color}`}>
+      <div
+        className={`w-10 h-10 rounded-xl flex items-center justify-center mb-3 ${color}`}
+      >
         <Icon size={20} />
       </div>
       <div className="text-lg sm:text-2xl font-extrabold text-savanna-900 leading-tight">

@@ -1,5 +1,5 @@
 import { useActivity } from '../context/ActivityContext';
-import { useAuth } from '../context/AuthContext';
+
 
 /** Log a view of a place */
 export function useLogPlaceView() {

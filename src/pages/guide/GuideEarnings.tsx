@@ -1,7 +1,12 @@
+/* ================================================================== */
+/*  GUIDE EARNINGS PER TRIP                                            */
+/*  Detailed breakdown of earnings per booking                         */
+/* ================================================================== */
+
 import { useState, useMemo } from 'react';
 import {
   TrendingUp, Calendar, Users, DollarSign, Receipt, ChevronDown,
-  ChevronUp, Info, Download, Eye, X, FileText, ArrowRight,
+  ChevronUp, Info,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import { useApp } from '../../context/AppContext';
@@ -10,6 +15,10 @@ import { guides } from '../../data/demoData';
 import { formatMoney } from '../../lib/utils';
 import { formatCommissionRate } from '../../lib/commission';
 import GuidePage from './GuidePage';
+
+/* ================================================================== */
+/*  MAIN PAGE                                                          */
+/* ================================================================== */
 
 export default function GuideEarnings() {
   const { user } = useAuth();
@@ -38,7 +47,7 @@ export default function GuideEarnings() {
       icon={TrendingUp}
     >
       <div className="space-y-5">
-        {/* Totals */}
+        {/* ============ TOTALS ============ */}
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
           <StatCard
             label="Total Gross"
@@ -73,7 +82,7 @@ export default function GuideEarnings() {
           />
         </div>
 
-        {/* Trips list */}
+        {/* ============ TRIPS LIST ============ */}
         {allBilling.length === 0 ? (
           <div className="text-center py-12 bg-white rounded-2xl border border-dashed border-savanna-300">
             <TrendingUp size={40} className="mx-auto text-savanna-300 mb-3" />
@@ -108,7 +117,9 @@ export default function GuideEarnings() {
                             <span className="flex items-center gap-1">
                               <Calendar size={11} /> {entry.date}
                             </span>
-                            <span className="font-mono">{entry.invoiceNumber}</span>
+                            <span className="font-mono">
+                              {entry.invoiceNumber}
+                            </span>
                           </div>
                         </div>
                         <div className="text-right shrink-0">
@@ -124,10 +135,17 @@ export default function GuideEarnings() {
 
                     <button
                       type="button"
-                      onClick={() => setExpandedId(isExpanded ? null : entry.id)}
+                      onClick={() =>
+                        setExpandedId(isExpanded ? null : entry.id)
+                      }
                       className="p-2 rounded-lg hover:bg-savanna-50 text-savanna-600 shrink-0"
+                      aria-label="Toggle details"
                     >
-                      {isExpanded ? <ChevronUp size={16} /> : <ChevronDown size={16} />}
+                      {isExpanded ? (
+                        <ChevronUp size={16} />
+                      ) : (
+                        <ChevronDown size={16} />
+                      )}
                     </button>
                   </div>
 
@@ -144,7 +162,8 @@ export default function GuideEarnings() {
                         </div>
                         <div className="flex justify-between">
                           <span className="text-slate-600 flex items-center gap-1">
-                            <Info size={11} /> Platform commission ({formatCommissionRate()})
+                            <Info size={11} /> Platform commission (
+                            {formatCommissionRate()})
                           </span>
                           <span className="font-semibold text-red-600">
                             −{formatMoney(entry.commission, currency)}
@@ -205,8 +224,16 @@ export default function GuideEarnings() {
   );
 }
 
+/* ================================================================== */
+/*  STAT CARD                                                          */
+/* ================================================================== */
+
 function StatCard({
-  label, value, icon: Icon, color, sub,
+  label,
+  value,
+  icon: Icon,
+  color,
+  sub,
 }: {
   label: string;
   value: string;
@@ -216,7 +243,9 @@ function StatCard({
 }) {
   return (
     <div className="bg-white rounded-2xl border border-savanna-200 p-4 hover:shadow-md transition">
-      <div className={`w-10 h-10 rounded-xl flex items-center justify-center mb-3 ${color}`}>
+      <div
+        className={`w-10 h-10 rounded-xl flex items-center justify-center mb-3 ${color}`}
+      >
         <Icon size={20} />
       </div>
       <div className="text-lg sm:text-2xl font-extrabold text-savanna-900 leading-tight">

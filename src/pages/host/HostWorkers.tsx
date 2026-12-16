@@ -1,7 +1,7 @@
 import { useState, useMemo } from 'react';
 import {
-  Users, Plus, Edit, Trash2, Phone, Mail, DollarSign, Calendar,
-  X, Save, MapPin, Search, Filter, Briefcase,
+  Users, Plus, Edit, Trash2, Phone, Mail, Calendar,
+  X, Save, MapPin, Search, Briefcase,
 } from 'lucide-react';
 import { useHost } from '../../context/HostContext';
 import { useApp } from '../../context/AppContext';

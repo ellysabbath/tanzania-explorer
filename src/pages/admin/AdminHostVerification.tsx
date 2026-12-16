@@ -1,17 +1,21 @@
 /* ================================================================== */
 /*  ADMIN HOST VERIFICATION                                            */
+/*  Review host identity + business documents and approve/reject       */
 /* ================================================================== */
 
 import { useState } from 'react';
 import {
   Shield, CheckCircle, XCircle, Clock, FileText, IdCard,
-  User as UserIcon, Building2, Eye, X, AlertTriangle, Info,
+  User as UserIcon, Eye, X, AlertTriangle,
   Download, Briefcase,
 } from 'lucide-react';
 import { useHost } from '../../context/HostContext';
-import { formatMoney } from '../../lib/utils';
 import type { IdentityDocument } from '../../types';
 import AdminPage from './AdminPage';
+
+/* ================================================================== */
+/*  MAIN PAGE                                                          */
+/* ================================================================== */
 
 export default function AdminHostVerification() {
   const { profile, updateVerification } = useHost();
@@ -20,6 +24,8 @@ export default function AdminHostVerification() {
   const [showReject, setShowReject] = useState(false);
 
   const v = profile.verification;
+
+  /* ---- no verification submitted yet ---- */
   if (!v) {
     return (
       <AdminPage
@@ -37,6 +43,7 @@ export default function AdminHostVerification() {
     );
   }
 
+  /* ---- approve handler ---- */
   const approveVerification = () => {
     updateVerification({
       verificationStatus: 'verified',
@@ -45,6 +52,7 @@ export default function AdminHostVerification() {
     });
   };
 
+  /* ---- reject handler ---- */
   const rejectVerification = () => {
     if (!rejectReason.trim()) return;
     updateVerification({
@@ -56,6 +64,18 @@ export default function AdminHostVerification() {
     setRejectReason('');
   };
 
+  /* ---- status meta ---- */
+  const statusMeta =
+    v.verificationStatus === 'verified'
+      ? { icon: CheckCircle, bg: 'bg-emerald-100', text: 'text-emerald-700' }
+      : v.verificationStatus === 'rejected'
+      ? { icon: XCircle, bg: 'bg-red-100', text: 'text-red-700' }
+      : v.verificationStatus === 'submitted'
+      ? { icon: Clock, bg: 'bg-amber-100', text: 'text-amber-700' }
+      : { icon: Shield, bg: 'bg-slate-100', text: 'text-slate-600' };
+
+  const StatusIcon = statusMeta.icon;
+
   return (
     <AdminPage
       title="Host Verification"
@@ -63,7 +83,7 @@ export default function AdminHostVerification() {
       icon={Shield}
     >
       <div className="space-y-5">
-        {/* ---- Header card ---- */}
+        {/* ============ HEADER CARD ============ */}
         <div className="bg-white rounded-2xl border border-savanna-200 p-5 flex flex-col sm:flex-row items-start sm:items-center gap-4">
           <div className="w-16 h-16 rounded-2xl bg-gradient-to-br from-savanna-500 to-amber-600 flex items-center justify-center text-white text-2xl font-extrabold shrink-0">
             {profile.businessName[0]}
@@ -80,24 +100,16 @@ export default function AdminHostVerification() {
                 Host
               </span>
               <span
-                className={`inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full uppercase ${
-                  v.verificationStatus === 'verified'
-                    ? 'bg-emerald-100 text-emerald-700'
-                    : v.verificationStatus === 'rejected'
-                    ? 'bg-red-100 text-red-700'
-                    : 'bg-amber-100 text-amber-700'
-                }`}
+                className={`inline-flex items-center gap-1 text-[10px] font-bold px-2 py-0.5 rounded-full uppercase ${statusMeta.bg} ${statusMeta.text}`}
               >
-                {v.verificationStatus === 'verified' && <CheckCircle size={10} />}
-                {v.verificationStatus === 'rejected' && <XCircle size={10} />}
-                {v.verificationStatus === 'pending' && <Clock size={10} />}
+                <StatusIcon size={10} />
                 {v.verificationStatus}
               </span>
             </div>
           </div>
         </div>
 
-        {/* ---- ID info ---- */}
+        {/* ============ IDENTITY ============ */}
         <div className="bg-white rounded-2xl border border-savanna-200 p-5">
           <h3 className="font-bold text-sm text-savanna-900 mb-3 flex items-center gap-2">
             <IdCard size={16} className="text-savanna-600" /> Identity
@@ -111,12 +123,22 @@ export default function AdminHostVerification() {
               label="ID Number"
               value={<span className="font-mono">{v.idNumber}</span>}
             />
-            <InfoRow label="Experience" value={`${v.experienceYears} years`} />
-            <InfoRow label="Submitted" value={v.submittedAt ? new Date(v.submittedAt).toLocaleString() : 'N/A'} />
+            <InfoRow
+              label="Experience"
+              value={`${v.experienceYears} years`}
+            />
+            <InfoRow
+              label="Submitted"
+              value={
+                v.submittedAt
+                  ? new Date(v.submittedAt).toLocaleString()
+                  : 'N/A'
+              }
+            />
           </div>
         </div>
 
-        {/* ---- ID Document ---- */}
+        {/* ============ ID DOCUMENT ============ */}
         {v.idDocument && (
           <div className="bg-white rounded-2xl border border-savanna-200 p-5">
             <div className="flex items-center justify-between mb-3">
@@ -132,24 +154,26 @@ export default function AdminHostVerification() {
               </button>
             </div>
             <div className="flex items-center gap-3 p-3 rounded-xl bg-savanna-50">
-              <IdCard size={20} className="text-savanna-600" />
+              <IdCard size={20} className="text-savanna-600 shrink-0" />
               <div className="flex-1 min-w-0">
                 <div className="text-sm font-semibold text-savanna-900 truncate">
                   {v.idDocument.fileName}
                 </div>
                 <div className="text-[11px] text-slate-500">
-                  Uploaded {new Date(v.idDocument.uploadedAt).toLocaleString()}
+                  Uploaded{' '}
+                  {new Date(v.idDocument.uploadedAt).toLocaleString()}
                 </div>
               </div>
             </div>
           </div>
         )}
 
-        {/* ---- Business attachments ---- */}
+        {/* ============ BUSINESS ATTACHMENTS ============ */}
         {v.businessAttachments && v.businessAttachments.length > 0 && (
           <div className="bg-white rounded-2xl border border-savanna-200 p-5">
             <h3 className="font-bold text-sm text-savanna-900 mb-3 flex items-center gap-2">
-              <Briefcase size={16} className="text-savanna-600" /> Business Attachments
+              <Briefcase size={16} className="text-savanna-600" /> Business
+              Attachments
             </h3>
             <div className="space-y-2">
               {v.businessAttachments.map((att) => (
@@ -157,7 +181,10 @@ export default function AdminHostVerification() {
                   key={att.id}
                   className="flex items-center gap-3 p-3 rounded-xl bg-savanna-50"
                 >
-                  <FileText size={16} className="text-savanna-600 shrink-0" />
+                  <FileText
+                    size={16}
+                    className="text-savanna-600 shrink-0"
+                  />
                   <div className="flex-1 min-w-0">
                     <div className="text-sm font-semibold text-savanna-900 truncate">
                       {att.fileName}
@@ -167,6 +194,7 @@ export default function AdminHostVerification() {
                     type="button"
                     onClick={() => setPreviewDoc(att)}
                     className="p-1.5 rounded-lg hover:bg-savanna-100 text-savanna-600"
+                    aria-label="Preview attachment"
                   >
                     <Eye size={14} />
                   </button>
@@ -176,7 +204,7 @@ export default function AdminHostVerification() {
           </div>
         )}
 
-        {/* ---- Bio & work ---- */}
+        {/* ============ BIO + PREVIOUS WORK ============ */}
         <div className="bg-white rounded-2xl border border-savanna-200 p-5 space-y-4">
           <div>
             <h3 className="font-bold text-sm text-savanna-900 mb-2 flex items-center gap-2">
@@ -196,7 +224,7 @@ export default function AdminHostVerification() {
           )}
         </div>
 
-        {/* ---- Actions ---- */}
+        {/* ============ ACTIONS ============ */}
         {v.verificationStatus === 'submitted' && (
           <div className="flex flex-col sm:flex-row gap-2">
             <button
@@ -219,10 +247,17 @@ export default function AdminHostVerification() {
         {v.verificationStatus === 'rejected' && v.rejectionReason && (
           <div className="bg-red-50 border border-red-200 rounded-2xl p-4">
             <div className="flex items-start gap-2">
-              <AlertTriangle size={16} className="text-red-600 shrink-0 mt-0.5" />
+              <AlertTriangle
+                size={16}
+                className="text-red-600 shrink-0 mt-0.5"
+              />
               <div>
-                <div className="font-bold text-red-900 text-sm">Rejection reason</div>
-                <p className="text-xs text-red-700 mt-1">{v.rejectionReason}</p>
+                <div className="font-bold text-red-900 text-sm">
+                  Rejection reason
+                </div>
+                <p className="text-xs text-red-700 mt-1">
+                  {v.rejectionReason}
+                </p>
               </div>
             </div>
           </div>
@@ -230,7 +265,10 @@ export default function AdminHostVerification() {
 
         {v.verificationStatus === 'verified' && v.verifiedAt && (
           <div className="bg-emerald-50 border border-emerald-200 rounded-2xl p-4 flex items-start gap-2">
-            <CheckCircle size={16} className="text-emerald-600 shrink-0 mt-0.5" />
+            <CheckCircle
+              size={16}
+              className="text-emerald-600 shrink-0 mt-0.5"
+            />
             <div>
               <div className="font-bold text-emerald-900 text-sm">Verified</div>
               <p className="text-xs text-emerald-700 mt-1">
@@ -239,9 +277,23 @@ export default function AdminHostVerification() {
             </div>
           </div>
         )}
+
+        {v.verificationStatus === 'incomplete' && (
+          <div className="bg-slate-50 border border-slate-200 rounded-2xl p-4 flex items-start gap-2">
+            <Shield size={16} className="text-slate-600 shrink-0 mt-0.5" />
+            <div>
+              <div className="font-bold text-slate-900 text-sm">
+                Incomplete Verification
+              </div>
+              <p className="text-xs text-slate-600 mt-1">
+                The host hasn't finished submitting all required documents yet.
+              </p>
+            </div>
+          </div>
+        )}
       </div>
 
-      {/* Preview modal */}
+      {/* ============ DOCUMENT PREVIEW MODAL ============ */}
       {previewDoc && (
         <div
           className="fixed inset-0 z-[90] bg-black/70 flex items-center justify-center p-3 sm:p-4"
@@ -261,10 +313,12 @@ export default function AdminHostVerification() {
                 type="button"
                 onClick={() => setPreviewDoc(null)}
                 className="p-2 rounded-lg hover:bg-savanna-50 text-savanna-700 shrink-0"
+                aria-label="Close preview"
               >
                 <X size={18} />
               </button>
             </div>
+
             <div className="flex-1 overflow-auto p-4 bg-slate-100 flex items-center justify-center">
               {previewDoc.fileData.startsWith('data:image/') ? (
                 <img
@@ -279,9 +333,12 @@ export default function AdminHostVerification() {
                   className="w-full h-[70dvh] rounded-lg"
                 />
               ) : (
-                <p className="text-sm text-slate-600">Preview not available</p>
+                <p className="text-sm text-slate-600">
+                  Preview not available
+                </p>
               )}
             </div>
+
             <div className="p-4 border-t border-savanna-200 flex gap-2">
               <a
                 href={previewDoc.fileData}
@@ -302,7 +359,7 @@ export default function AdminHostVerification() {
         </div>
       )}
 
-      {/* Reject modal */}
+      {/* ============ REJECT MODAL ============ */}
       {showReject && (
         <div
           className="fixed inset-0 z-[90] bg-black/60 flex items-center justify-center p-3 sm:p-4"
@@ -329,7 +386,7 @@ export default function AdminHostVerification() {
               <button
                 type="button"
                 onClick={() => setShowReject(false)}
-                className="flex-1 px-4 py-2.5 rounded-xl border border-savanna-200 text-savanna-800 text-sm font-semibold hover:bg-savanna-50"
+                className="flex-1 px-4 py-2.5 rounded-xl border border-savanna-200 text-savanna-800 text-sm font-semibold hover:bg-savanna-50 transition"
               >
                 Cancel
               </button>
@@ -348,6 +405,10 @@ export default function AdminHostVerification() {
     </AdminPage>
   );
 }
+
+/* ================================================================== */
+/*  HELPER                                                             */
+/* ================================================================== */
 
 function InfoRow({
   label,

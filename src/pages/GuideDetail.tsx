@@ -8,7 +8,7 @@ import { useEffect, useState } from 'react';
 import {
   ArrowLeft, Star, Languages, Briefcase, Calendar, Users,
   MessageCircle, CheckCircle, Send, X, Heart, Share2,
-  CreditCard, Sparkles, DollarSign, Info,
+  CreditCard, DollarSign, Info,
 } from 'lucide-react';
 import { guides } from '../data/demoData';
 import { useAuth } from '../context/AuthContext';

@@ -1,11 +1,20 @@
+/* ================================================================== */
+/*  GUIDE PAGE WRAPPER                                                 */
+/*  Header + sub-nav for all guide sub-pages                           */
+/* ================================================================== */
+
 import type { ReactNode } from 'react';
 import { Link, NavLink } from 'react-router-dom';
 import {
   ArrowLeft, Briefcase, LayoutDashboard, Users, Ticket, Map,
-  DollarSign, Receipt, TrendingUp, Star,
+  DollarSign, Receipt, TrendingUp,
 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import Container from '../../components/Container';
+
+/* ================================================================== */
+/*  TABS                                                               */
+/* ================================================================== */
 
 const tabs = [
   { to: '/guide/overview', label: 'Overview', icon: LayoutDashboard },
@@ -17,12 +26,20 @@ const tabs = [
   { to: '/guide/billing', label: 'Billing', icon: Receipt },
 ];
 
+/* ================================================================== */
+/*  PROPS                                                              */
+/* ================================================================== */
+
 interface GuidePageProps {
   title: string;
   description?: string;
   icon?: React.ComponentType<{ size?: number; className?: string }>;
   children: ReactNode;
 }
+
+/* ================================================================== */
+/*  COMPONENT                                                          */
+/* ================================================================== */
 
 export default function GuidePage({
   title,
@@ -34,7 +51,7 @@ export default function GuidePage({
 
   return (
     <Container className="py-6 sm:py-8">
-      {/* Header */}
+      {/* ============ HEADER ============ */}
       <div className="mb-5">
         <Link
           to="/"
@@ -44,7 +61,7 @@ export default function GuidePage({
         </Link>
         <div className="flex items-center gap-2 mb-1">
           <div className="w-10 h-10 rounded-xl bg-pink-100 text-pink-700 flex items-center justify-center">
-            <Briefcase size={20} />
+            <Icon size={20} />
           </div>
           <div>
             <h1 className="text-2xl sm:text-3xl font-extrabold text-savanna-900">
@@ -57,7 +74,7 @@ export default function GuidePage({
         </div>
       </div>
 
-      {/* Sub-nav */}
+      {/* ============ SUB-NAV ============ */}
       <div className="flex gap-2 overflow-x-auto no-scrollbar pb-2 mb-6">
         {tabs.map(({ to, label, icon: TabIcon }) => (
           <NavLink
@@ -76,6 +93,7 @@ export default function GuidePage({
         ))}
       </div>
 
+      {/* ============ PAGE CONTENT ============ */}
       {children}
     </Container>
   );

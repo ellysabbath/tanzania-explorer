@@ -1,21 +1,29 @@
+/* ================================================================== */
+/*  TOURIST PAYMENTS — wallet, top-up & recent activity                */
+/* ================================================================== */
+
 import { useState } from 'react';
 import {
   Wallet, Plus, DollarSign, ArrowDownLeft, ArrowUpRight,
   CreditCard, Banknote, Smartphone, Building2, Info, AlertTriangle,
-  X, CheckCircle, Sparkles, Receipt, TrendingUp, Clock,
+  X, CheckCircle, Sparkles, Receipt, Clock,
 } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { useTouristPayments } from '../../context/TouristPaymentContext';
 import { useApp } from '../../context/AppContext';
 import { formatMoney } from '../../lib/utils';
 import type { PaymentMethod } from '../../types';
 import TouristPage from './TouristPage';
-import { Link } from 'react-router-dom';
 
 /* ================================================================== */
 /*  PAYMENT METHODS                                                    */
 /* ================================================================== */
 
-const methods: { value: PaymentMethod; label: string; icon: typeof Banknote }[] = [
+const methods: {
+  value: PaymentMethod;
+  label: string;
+  icon: typeof Banknote;
+}[] = [
   { value: 'cash', label: 'Cash', icon: Banknote },
   { value: 'mpesa', label: 'M-Pesa', icon: Smartphone },
   { value: 'tigopesa', label: 'Tigo Pesa', icon: Smartphone },
@@ -30,7 +38,7 @@ const methods: { value: PaymentMethod; label: string; icon: typeof Banknote }[] 
 /* ================================================================== */
 
 export default function TouristPayments() {
-  const { balance, myTransactions, getTotalSpent, getTotalToppedUp, topUp } =
+  const { balance, myTransactions, getTotalSpent, getTotalToppedUp } =
     useTouristPayments();
   const { currency } = useApp();
 
@@ -54,7 +62,7 @@ export default function TouristPayments() {
       <div className="space-y-5">
         {/* ============ WALLET BALANCE ============ */}
         <div className="bg-white rounded-2xl border-2 border-savanna-300 p-5 sm:p-6 relative overflow-hidden">
-          <div className="absolute top-3 right-3 opacity-10">
+          <div className="absolute top-3 right-3 opacity-10 pointer-events-none">
             <Wallet size={80} className="text-savanna-600" />
           </div>
           <div className="relative">
@@ -90,7 +98,7 @@ export default function TouristPayments() {
               </Link>
             </div>
 
-            {/* Small breakdown */}
+            {/* Breakdown */}
             <div className="mt-5 pt-4 border-t border-savanna-100 grid grid-cols-2 gap-3">
               <div>
                 <div className="text-[10px] text-slate-500 uppercase tracking-wide font-semibold">
@@ -122,25 +130,19 @@ export default function TouristPayments() {
           />
           <StatCard
             label="Top-ups"
-            value={
-              myTransactions.filter((t) => t.type === 'topup').length
-            }
+            value={myTransactions.filter((t) => t.type === 'topup').length}
             icon={ArrowDownLeft}
             color="bg-emerald-100 text-emerald-700"
           />
           <StatCard
             label="Bookings Paid"
-            value={
-              myTransactions.filter((t) => t.type === 'booking').length
-            }
+            value={myTransactions.filter((t) => t.type === 'booking').length}
             icon={ArrowUpRight}
             color="bg-red-100 text-red-700"
           />
           <StatCard
             label="Refunds"
-            value={
-              myTransactions.filter((t) => t.type === 'refund').length
-            }
+            value={myTransactions.filter((t) => t.type === 'refund').length}
             icon={Sparkles}
             color="bg-ocean-100 text-ocean-700"
           />
@@ -176,6 +178,7 @@ export default function TouristPayments() {
                 const MethodIcon =
                   methods.find((m) => m.value === tx.method)?.icon ?? Banknote;
                 const dt = new Date(tx.timestamp);
+
                 return (
                   <div
                     key={tx.id}
@@ -236,7 +239,6 @@ export default function TouristPayments() {
       {/* ============ TOP-UP MODAL ============ */}
       {showTopUp && (
         <TopUpModal
-          currency={currency}
           onClose={() => setShowTopUp(false)}
           onSuccess={(data) => {
             setSuccessData(data);
@@ -262,11 +264,9 @@ export default function TouristPayments() {
 /* ================================================================== */
 
 function TopUpModal({
-  currency,
   onClose,
   onSuccess,
 }: {
-  currency: string;
   onClose: () => void;
   onSuccess: (data: {
     amount: number;
@@ -290,7 +290,9 @@ function TopUpModal({
     }
     if (method !== 'cash' && !reference.trim()) {
       setError(
-        `Please enter the ${methods.find((m) => m.value === method)?.label} reference`
+        `Please enter the ${
+          methods.find((m) => m.value === method)?.label
+        } reference`
       );
       return;
     }
@@ -319,6 +321,7 @@ function TopUpModal({
         className="bg-white rounded-2xl shadow-2xl w-full max-w-md my-8 max-h-[calc(100dvh-2rem)] flex flex-col"
         onClick={(e) => e.stopPropagation()}
       >
+        {/* Header */}
         <div className="flex items-center justify-between p-4 sm:p-5 border-b border-savanna-200 shrink-0">
           <div className="flex items-center gap-2">
             <div className="w-9 h-9 rounded-xl bg-savanna-100 text-savanna-700 flex items-center justify-center">
@@ -338,6 +341,7 @@ function TopUpModal({
           </button>
         </div>
 
+        {/* Body */}
         <div className="flex-1 overflow-y-auto p-4 sm:p-5 space-y-4">
           {/* Amount */}
           <div>
@@ -427,17 +431,45 @@ function TopUpModal({
           <div className="bg-savanna-50 rounded-xl p-3 text-xs text-slate-600 flex items-start gap-2">
             <Info size={14} className="text-savanna-600 shrink-0 mt-0.5" />
             <div>
-              {method === 'cash' && <>Pay at our Arusha office. A receipt will be issued.</>}
-              {method === 'mpesa' && <>Pay to <strong>0754 123 456</strong>. Enter the transaction code above.</>}
-              {method === 'tigopesa' && <>Pay to <strong>0754 123 456</strong>. Enter the transaction code above.</>}
-              {method === 'airtel' && <>Pay to <strong>0785 123 456</strong>. Enter the transaction code above.</>}
-              {method === 'halopesa' && <>Pay to <strong>0625 123 456</strong>. Enter the transaction code above.</>}
-              {method === 'bank' && <>CRDB Bank, Account <strong>0150-XXXX-XXXX-1234</strong>. Enter the transfer reference above.</>}
+              {method === 'cash' && (
+                <>Pay at our Arusha office. A receipt will be issued.</>
+              )}
+              {method === 'mpesa' && (
+                <>
+                  Pay to <strong>0754 123 456</strong>. Enter the transaction code
+                  above.
+                </>
+              )}
+              {method === 'tigopesa' && (
+                <>
+                  Pay to <strong>0754 123 456</strong>. Enter the transaction code
+                  above.
+                </>
+              )}
+              {method === 'airtel' && (
+                <>
+                  Pay to <strong>0785 123 456</strong>. Enter the transaction code
+                  above.
+                </>
+              )}
+              {method === 'halopesa' && (
+                <>
+                  Pay to <strong>0625 123 456</strong>. Enter the transaction code
+                  above.
+                </>
+              )}
+              {method === 'bank' && (
+                <>
+                  CRDB Bank, Account <strong>0150-XXXX-XXXX-1234</strong>. Enter
+                  the transfer reference above.
+                </>
+              )}
               {method === 'card' && <>Enter the last 4 digits of your card.</>}
             </div>
           </div>
         </div>
 
+        {/* Footer */}
         <div className="flex gap-2 p-4 sm:p-5 border-t border-savanna-200 shrink-0">
           <button
             type="button"
@@ -486,8 +518,9 @@ function SuccessModal({
         className="bg-white rounded-3xl shadow-2xl w-full max-w-sm p-6 sm:p-8 text-center relative overflow-hidden"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="absolute -top-16 -right-16 w-40 h-40 rounded-full bg-emerald-100/60" />
-        <div className="absolute -bottom-20 -left-16 w-48 h-48 rounded-full bg-savanna-100/50" />
+        {/* Decorative circles */}
+        <div className="absolute -top-16 -right-16 w-40 h-40 rounded-full bg-emerald-100/60 pointer-events-none" />
+        <div className="absolute -bottom-20 -left-16 w-48 h-48 rounded-full bg-savanna-100/50 pointer-events-none" />
 
         <button
           type="button"
@@ -499,6 +532,7 @@ function SuccessModal({
         </button>
 
         <div className="relative">
+          {/* Success icon */}
           <div className="w-20 h-20 rounded-full bg-emerald-100 flex items-center justify-center mx-auto mb-4 relative">
             <div className="absolute inset-0 rounded-full bg-emerald-100 animate-ping opacity-50" />
             <CheckCircle size={44} className="text-emerald-600 relative z-10" />
@@ -512,6 +546,7 @@ function SuccessModal({
             Your wallet has been topped up
           </p>
 
+          {/* Receipt */}
           <div className="mt-5 bg-savanna-50 rounded-2xl p-4 text-left space-y-2 text-sm">
             <div className="flex items-center justify-between">
               <span className="text-slate-500">Amount</span>
@@ -573,7 +608,7 @@ function StatCard({
   color: string;
 }) {
   return (
-    <div className="bg-white rounded-2xl border border-savanna-200 p-4">
+    <div className="bg-white rounded-2xl border border-savanna-200 p-4 hover:shadow-md transition">
       <div
         className={`w-10 h-10 rounded-xl flex items-center justify-center mb-2 ${color}`}
       >

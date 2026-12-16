@@ -2,7 +2,7 @@ import { useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import {
   Compass, Map, Calculator, Route, Users, BedDouble, Info,
-  Shield, Briefcase, Building2, ChevronRight, Home,
+  Shield, Briefcase, Building2, ChevronRight, 
   TrendingUp, DollarSign, Calendar, User as UserIcon,
   MessageCircle, CreditCard, FileCheck, Star,
   HandCoins, Receipt, Users as UsersIcon,

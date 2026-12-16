@@ -1,8 +1,8 @@
 import { useState, useMemo } from 'react';
 import {
   Ticket, Calendar, Users, MapPin, CheckCircle, XCircle,
-  Clock, Search, DollarSign, MessageCircle, ChevronDown,
-  ChevronUp, Info, AlertTriangle,
+  Clock, Search, MessageCircle, ChevronDown,
+  ChevronUp, Info
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { useAuth } from '../../context/AuthContext';
@@ -10,8 +10,8 @@ import { useActivity } from '../../context/ActivityContext';
 import { useNotifications } from '../../context/NotificationContext';
 import { useGuideBilling } from '../../context/GuideBillingContext';
 import { guides, places } from '../../data/demoData';
-import { formatMoney, uid } from '../../lib/utils';
-import { calculateCommission, formatCommissionRate } from '../../lib/commission';
+import { formatMoney} from '../../lib/utils';
+import {formatCommissionRate } from '../../lib/commission';
 import GuidePage from './GuidePage';
 
 type FilterStatus = 'all' | 'pending' | 'confirmed' | 'completed' | 'cancelled';

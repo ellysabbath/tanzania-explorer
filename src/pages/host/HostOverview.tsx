@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import {
   DollarSign, Wallet, Receipt, TrendingUp, Building2, Star, Users,
-  Clock, Plus, ArrowRight, BedDouble,
+  Clock, Plus, ArrowRight,
 } from 'lucide-react';
 import { useHost } from '../../context/HostContext';
 import { useApp } from '../../context/AppContext';

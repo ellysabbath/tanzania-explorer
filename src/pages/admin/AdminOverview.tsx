@@ -1,8 +1,12 @@
+/* ================================================================== */
+/*  ADMIN OVERVIEW — dashboard                                         */
+/* ================================================================== */
+
 import { Link } from 'react-router-dom';
 import {
-  Users, Building2, Calendar, DollarSign, TrendingUp, Shield,
-  FileCheck, Star, Bell, ArrowRight, Banknote, Map, Clock,
-  CheckCircle, Smartphone, CreditCard, Activity, ChevronRight,
+  Users, Building2, Calendar, DollarSign,
+  FileCheck, Star, Bell, ArrowRight, Banknote, Map,
+  Smartphone, CreditCard, ChevronRight,
 } from 'lucide-react';
 import { useHost } from '../../context/HostContext';
 import { usePayments } from '../../context/PaymentContext';
@@ -21,9 +25,13 @@ export default function AdminOverview() {
 
   const totalRevenue = getTotalRevenue();
   const paidPayments = payments.filter((p) => p.status === 'paid').length;
-  const pendingProperties = properties.filter((p) => p.status === 'pending').length;
+  const pendingProperties = properties.filter(
+    (p) => p.status === 'pending'
+  ).length;
   const pendingBookings = bookings.filter((b) => b.status === 'pending').length;
-  const approvedProperties = properties.filter((p) => p.status === 'approved').length;
+  const approvedProperties = properties.filter(
+    (p) => p.status === 'approved'
+  ).length;
 
   return (
     <div className="space-y-6">
@@ -33,11 +41,12 @@ export default function AdminOverview() {
           Dashboard Overview
         </h1>
         <p className="text-sm sm:text-base text-slate-500 mt-1">
-          Manage hosts, verify properties, and track payments across Tanzania Explorer
+          Manage hosts, verify properties, and track payments across Oppulant
+          Travellers
         </p>
       </div>
 
-      {/* ============ MAIN STATS (4 cards) ============ */}
+      {/* ============ MAIN STATS ============ */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         <StatCard
           label="Total Hosts"
@@ -68,7 +77,7 @@ export default function AdminOverview() {
         />
       </div>
 
-      {/* ============ SECONDARY STATS (4 cards) ============ */}
+      {/* ============ SECONDARY STATS ============ */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
         <StatCard
           label="Workers"
@@ -104,7 +113,8 @@ export default function AdminOverview() {
           </div>
           <div className="flex-1">
             <div className="font-bold text-sm text-savanna-900">
-              {pendingProperties} propert{pendingProperties === 1 ? 'y' : 'ies'} pending verification
+              {pendingProperties} propert
+              {pendingProperties === 1 ? 'y' : 'ies'} pending verification
             </div>
             <p className="text-xs text-slate-500">
               Review attached government documents
@@ -209,7 +219,11 @@ export default function AdminOverview() {
 /* ================================================================== */
 
 function StatCard({
-  label, value, icon: Icon, color, sub,
+  label,
+  value,
+  icon: Icon,
+  color,
+  sub,
 }: {
   label: string;
   value: string | number;
@@ -219,22 +233,27 @@ function StatCard({
 }) {
   return (
     <div className="bg-white rounded-2xl border border-savanna-200 p-4 sm:p-5 hover:shadow-md transition">
-      <div className={`w-10 h-10 rounded-xl flex items-center justify-center mb-3 ${color}`}>
+      <div
+        className={`w-10 h-10 rounded-xl flex items-center justify-center mb-3 ${color}`}
+      >
         <Icon size={20} />
       </div>
       <div className="text-lg sm:text-2xl font-extrabold text-savanna-900 leading-tight">
         {value}
       </div>
       <div className="text-[11px] sm:text-xs text-slate-500 mt-0.5">{label}</div>
-      {sub && (
-        <div className="text-[10px] text-slate-400 mt-1">{sub}</div>
-      )}
+      {sub && <div className="text-[10px] text-slate-400 mt-1">{sub}</div>}
     </div>
   );
 }
 
 function ActionCard({
-  to, label, desc, icon: Icon, color, badge,
+  to,
+  label,
+  desc,
+  icon: Icon,
+  color,
+  badge,
 }: {
   to: string;
   label: string;
@@ -248,7 +267,9 @@ function ActionCard({
       to={to}
       className="group flex flex-col items-start gap-2 p-4 rounded-xl border border-savanna-200 hover:border-savanna-400 hover:bg-savanna-50 transition"
     >
-      <div className={`w-10 h-10 rounded-xl flex items-center justify-center ${color}`}>
+      <div
+        className={`w-10 h-10 rounded-xl flex items-center justify-center ${color}`}
+      >
         <Icon size={20} />
       </div>
       <div className="w-full">
@@ -279,15 +300,17 @@ function PaymentRow({
   payment: import('../../types').PropertyPayment;
   currency: string;
 }) {
-  const methodIcon = {
-    cash: Banknote,
-    mpesa: Smartphone,
-    tigopesa: Smartphone,
-    airtel: Smartphone,
-    halopesa: Smartphone,
-    bank: Building2,
-    card: CreditCard,
-  }[payment.method] ?? Banknote;
+  const methodIcon =
+    {
+      wallet: Banknote,
+      cash: Banknote,
+      mpesa: Smartphone,
+      tigopesa: Smartphone,
+      airtel: Smartphone,
+      halopesa: Smartphone,
+      bank: Building2,
+      card: CreditCard,
+    }[payment.method] ?? Banknote;
 
   const Icon = methodIcon;
 

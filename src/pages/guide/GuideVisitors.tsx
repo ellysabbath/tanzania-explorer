@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import {
   Users, Search, Calendar, Mail, MapPin, DollarSign,
-  Ticket, User as UserIcon, Star, Clock,
+  Ticket,  Star, 
 } from 'lucide-react';
 import { useApp } from '../../context/AppContext';
 import { useAuth } from '../../context/AuthContext';

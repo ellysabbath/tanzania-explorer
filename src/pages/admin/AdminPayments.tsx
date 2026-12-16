@@ -1,8 +1,7 @@
 import { useState, useMemo } from 'react';
 import {
-  DollarSign, CheckCircle, Clock, XCircle, Filter, Download,
-  HandCoins, Users, Building2, Receipt, TrendingUp, Banknote,
-  Smartphone, CreditCard, Search, ArrowDownLeft, ArrowUpRight,
+  DollarSign, CheckCircle, Clock, XCircle, 
+  HandCoins, Users, Building2, Receipt, TrendingUp,Search, 
   Calendar,
 } from 'lucide-react';
 import { usePayments } from '../../context/PaymentContext';
