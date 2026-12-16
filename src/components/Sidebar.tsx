@@ -6,7 +6,7 @@ import {
   TrendingUp, DollarSign, Calendar, User as UserIcon,
   MessageCircle, CreditCard, FileCheck, Star,
   HandCoins, Receipt, Users as UsersIcon,
-  Wallet,
+  Wallet, Ticket, LayoutDashboard,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useHost } from '../context/HostContext';
@@ -30,6 +30,16 @@ const touristNav = [
   { to: '/tourist/billing', label: 'Billing History', icon: Receipt },
 ];
 
+const guideNav = [
+  { to: '/guide/overview', label: 'Overview', icon: LayoutDashboard },
+  { to: '/guide/visitors', label: 'Visitors', icon: Users },
+  { to: '/guide/requests', label: 'Trip Requests', icon: Ticket },
+  { to: '/guide/places', label: 'Places', icon: Map },
+  { to: '/guide/payments', label: 'Payments', icon: DollarSign },
+  { to: '/guide/earnings', label: 'Earnings', icon: TrendingUp },
+  { to: '/guide/billing', label: 'Billing', icon: Receipt },
+];
+
 const hostNav = [
   { to: '/host/overview', label: 'Overview', icon: TrendingUp },
   { to: '/host/finance', label: 'Revenue & Costs', icon: DollarSign },
@@ -44,13 +54,14 @@ const hostNav = [
 
 const adminNav = [
   { to: '/admin/overview', label: 'Overview', icon: TrendingUp },
+  { to: '/admin/users', label: 'Users', icon: UsersIcon },
+  { to: '/admin/host-verification', label: 'Host Verification', icon: Shield },
   { to: '/admin/hosts', label: 'Hosts', icon: Building2 },
   { to: '/admin/properties', label: 'Properties', icon: FileCheck },
   { to: '/admin/bookings', label: 'Bookings', icon: Calendar },
   { to: '/admin/payments', label: 'Payments', icon: DollarSign },
   { to: '/admin/billing', label: 'Billing History', icon: Receipt },
   { to: '/admin/tithes', label: 'Tithes & Offerings', icon: HandCoins },
-  { to: '/admin/users', label: 'Users', icon: UsersIcon },
   { to: '/admin/guides', label: 'Guides', icon: Users },
   { to: '/admin/places', label: 'Places', icon: Star },
 ];
@@ -60,7 +71,7 @@ const dashboardFor = (role: string) => {
     case 'admin':
       return { to: '/admin/overview', label: 'Admin Panel', icon: Shield };
     case 'guide':
-      return { to: '/dashboard/guide', label: 'Guide Dashboard', icon: Briefcase };
+      return { to: '/guide/overview', label: 'Guide Dashboard', icon: Briefcase }; // ✅ FIXED
     case 'host':
       return { to: '/host/overview', label: 'Host Dashboard', icon: Building2 };
     default:
@@ -136,7 +147,7 @@ export default function Sidebar({ open, setOpen }: SidebarProps) {
     pathname === dashboard.to ||
     (user.role === 'host' && pathname.startsWith('/host')) ||
     (user.role === 'admin' && pathname.startsWith('/admin')) ||
-    (user.role === 'guide' && pathname.startsWith('/dashboard/guide')) ||
+    (user.role === 'guide' && pathname.startsWith('/guide')) ||           // ✅ FIXED
     (user.role === 'tourist' && pathname.startsWith('/dashboard/tourist'));
 
   /* ---- badges ---- */
@@ -203,6 +214,30 @@ export default function Sidebar({ open, setOpen }: SidebarProps) {
                 </span>
               </div>
               {touristNav.map(({ to, label, icon }) => (
+                <SidebarLink
+                  key={to}
+                  to={to}
+                  label={label}
+                  icon={icon}
+                  active={isActive(to)}
+                  open={open}
+                  onClick={closeOnMobile}
+                  small
+                />
+              ))}
+            </>
+          )}
+
+          {/* ============ GUIDE SUB-NAV ============ */}
+          {user.role === 'guide' && (
+            <>
+              <div className="my-2 mx-2 border-t border-savanna-100" />
+              <div className={`px-3 pb-1 ${open ? '' : 'lg:hidden'}`}>
+                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+                  Guide Menu
+                </span>
+              </div>
+              {guideNav.map(({ to, label, icon }) => (
                 <SidebarLink
                   key={to}
                   to={to}

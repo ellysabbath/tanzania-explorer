@@ -75,7 +75,43 @@ export interface Guide {
   pricePerDay: number;
   bio: string;
   specialties: string[];
+  // NEW
+  verified?: boolean;
+  idType?: IDType;
+  idNumber?: string;
+  idDocument?: IdentityDocument;
+  licenseAttachment?: IdentityDocument;
+  verificationStatus?: 'incomplete' | 'submitted' | 'verified' | 'rejected';
 }
+
+/* ================================================================== */
+/*  GUIDE BILLING TYPES                                                */
+/* ================================================================== */
+
+export interface GuideBillingEntry {
+  id: string;
+  guideId: string;
+  guideName: string;
+  bookingId: string;
+  touristName: string;
+  touristEmail: string;
+  placeId?: string;
+  placeName?: string;
+  date: string;             // trip date
+  grossAmount: number;      // what the tourist paid
+  commission: number;       // 3% platform commission
+  netAmount: number;        // what the guide receives
+  direction: 'in' | 'out';  // 'in' = guide receives, 'out' = commission to platform
+  description: string;
+  reference: string;
+  invoiceNumber: string;
+  timestamp: string;
+  year: number;
+  status: PaymentStatus;
+  method: PaymentMethod;
+  commissionRate: number;   // 0.03
+}
+
 
 export interface Accommodation {
   id: string;
@@ -120,6 +156,37 @@ export interface Itinerary {
   review?: string;
   tripPhoto?: string;       // base64 (optional)
 }
+
+/* ============ IDENTITY / VERIFICATION TYPES ============ */
+
+export type IDType = 'nin' | 'passport';
+
+export interface IdentityDocument {
+  id: string;
+  type: IDType;
+  number: string;              // NIN or Passport number
+  fileName: string;            // uploaded file name
+  fileData: string;            // base64 data URL
+  fileSize: number;
+  uploadedAt: string;
+  status: 'pending' | 'verified' | 'rejected';
+  notes?: string;
+}
+
+export interface HostVerification {
+  idType: IDType;                  // 'nin' or 'passport'
+  idNumber: string;                // the actual NIN or passport number
+  idDocument: IdentityDocument;    // uploaded scan/photo of the ID
+  businessAttachments: IdentityDocument[]; // TIN, license, etc.
+  experienceYears: number;         // how long they've been hosting
+  bio: string;                     // host bio
+  previousWork?: string;           // optional: prior experience / properties
+  verificationStatus: 'incomplete' | 'submitted' | 'verified' | 'rejected';
+  submittedAt?: string;
+  verifiedAt?: string;
+  rejectionReason?: string;
+}
+
 
 export interface Booking {
   id: string;
@@ -343,6 +410,7 @@ export interface HostBooking {
   createdAt: string;
 }
 
+// Update HostProfile:
 export interface HostProfile {
   userId: string;
   businessName: string;
@@ -351,13 +419,16 @@ export interface HostProfile {
   email: string;
   address: string;
   region: string;
-  taxId: string;           // TIN
+  taxId: string;
   licenseNumber: string;
   verified: boolean;
   joinedAt: string;
   bankName: string;
   bankAccount: string;
-  mobileMoney: string;     // M-Pesa / Tigo Pesa / Airtel
+  mobileMoney: string;
+  // NEW
+  experienceYears?: number;
+  verification?: HostVerification;
 }
 
 export type ActivityType =

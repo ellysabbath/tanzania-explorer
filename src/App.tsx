@@ -7,7 +7,7 @@ import { ActivityProvider } from './context/ActivityContext';
 import { PaymentProvider } from './context/PaymentContext';
 import { ChatProvider } from './context/ChatContext';
 import { TouristPaymentProvider } from './context/TouristPaymentContext';
-
+import { GuideBillingProvider } from './context/GuideBillingContext';
 import { UsersProvider } from './context/UsersContext';
 import { TithePaymentProvider } from './context/TithePaymentContext';
 import { NotificationProvider } from './context/NotificationContext';
@@ -39,7 +39,13 @@ import Signup from './pages/Signup';
 /* ------------------------------------------------------------------ */
 /*  DASHBOARDS (Tourist / Guide / Host)                                */
 /* ------------------------------------------------------------------ */
-
+import GuideOverview from './pages/guide/GuideOverview';
+import GuideVisitors from './pages/guide/GuideVisitors';
+import GuideRequests from './pages/guide/GuideRequests';
+import GuidePlaces from './pages/guide/GuidePlaces';
+import GuidePayments from './pages/guide/GuidePayments';
+import GuideEarnings from './pages/guide/GuideEarnings';
+import GuideBilling from './pages/guide/GuideBilling';
 import DashboardRouter from './pages/dashboard';
 import TouristDashboard from './pages/dashboard/TouristDashboard';
 import GuideDashboard from './pages/dashboard/GuideDashboard';
@@ -74,6 +80,7 @@ import AdminUsers from './pages/admin/AdminUsers';
 import TouristBillingHistory from './pages/tourist/TouristBillingHistory';
 import TouristPayments from './pages/tourist/TouristPayments';
 import TouristMakePayment from './pages/tourist/TouristMakePayment';
+import AdminHostVerification from './pages/admin/AdminHostVerification';
 
 /* ------------------------------------------------------------------ */
 /*  LAYOUT                                                             */
@@ -121,6 +128,16 @@ function Layout() {
               <Route path="/info" element={<TravelInfo />} />
               <Route path="/login" element={<Login />} />
               <Route path="/signup" element={<Signup />} />
+
+
+              <Route path="/guide/overview" element={<Protected role="guide"><GuideOverview /></Protected>} />
+<Route path="/guide/visitors" element={<Protected role="guide"><GuideVisitors /></Protected>} />
+<Route path="/guide/requests" element={<Protected role="guide"><GuideRequests /></Protected>} />
+<Route path="/guide/places" element={<Protected role="guide"><GuidePlaces /></Protected>} />
+<Route path="/guide/payments" element={<Protected role="guide"><GuidePayments /></Protected>} />
+<Route path="/guide/earnings" element={<Protected role="guide"><GuideEarnings /></Protected>} />
+<Route path="/guide/billing" element={<Protected role="guide"><GuideBilling /></Protected>} />
+
 
               {/* ============ PROTECTED — ANY LOGGED-IN USER ============ */}
               <Route
@@ -341,6 +358,15 @@ function Layout() {
     </Protected>
   }
 />
+
+<Route
+  path="/admin/host-verification"
+  element={
+    <Protected role="admin">
+      <AdminHostVerification />
+    </Protected>
+  }
+/>
               <Route
                 path="/admin/guides"
                 element={
@@ -384,7 +410,7 @@ function Layout() {
 
 export default function App() {
   return (
-    <AuthProvider>
+   <AuthProvider>
       <AppProvider>
         <HostProvider>
           <ActivityProvider>
@@ -395,9 +421,11 @@ export default function App() {
                     <TithePaymentProvider>
                       <UsersProvider>
                         <TouristPaymentProvider>
-                          <BrowserRouter>
-                            <Layout />
-                          </BrowserRouter>
+                          <GuideBillingProvider>
+                            <BrowserRouter>
+                              <Layout />
+                            </BrowserRouter>
+                          </GuideBillingProvider>
                         </TouristPaymentProvider>
                       </UsersProvider>
                     </TithePaymentProvider>
