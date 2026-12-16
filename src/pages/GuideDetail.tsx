@@ -1,19 +1,26 @@
-import { useParams, Link } from 'react-router-dom';
+/* ================================================================== */
+/*  GUIDE DETAIL PAGE                                                  */
+/*  Shows guide profile, availability, chat & booking flow             */
+/* ================================================================== */
+
+import { useParams, Link, useNavigate } from 'react-router-dom';
 import { useEffect, useState } from 'react';
 import {
-  ArrowLeft, Star, Languages, Briefcase, Calendar, Users, MessageCircle,
-  CheckCircle, Send, X, MapPin, Clock, Shield, Heart, Share2,
+  ArrowLeft, Star, Languages, Briefcase, Calendar, Users,
+  MessageCircle, CheckCircle, Send, X, Heart, Share2,
+  CreditCard, Sparkles, DollarSign, Info,
 } from 'lucide-react';
 import { guides } from '../data/demoData';
 import { useAuth } from '../context/AuthContext';
 import { useApp } from '../context/AppContext';
 import { useActivity } from '../context/ActivityContext';
 import { formatMoney, uid } from '../lib/utils';
+import { calculateCommission, formatCommissionRate } from '../lib/commission';
 import type { Booking, BudgetLevel } from '../types';
 import Container from '../components/Container';
 
 /* ================================================================== */
-/*  CHAT MODAL (demo)                                                  */
+/*  CHAT MODAL                                                         */
 /* ================================================================== */
 
 interface ChatMessage {
@@ -34,38 +41,56 @@ function ChatModal({
     {
       id: uid(),
       from: 'guide',
-      text: `Jambo! 👋 I'm ${guide.name.split(' ')[0]}. How can I help with your trip?`,
-      time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+      text: `Jambo! I'm ${guide.name.split(' ')[0]}. How can I help with your trip?`,
+      time: new Date().toLocaleTimeString([], {
+        hour: '2-digit',
+        minute: '2-digit',
+      }),
     },
   ]);
   const [input, setInput] = useState('');
 
   const send = () => {
     if (!input.trim()) return;
-    const now = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    const now = new Date().toLocaleTimeString([], {
+      hour: '2-digit',
+      minute: '2-digit',
+    });
     setMessages((prev) => [
       ...prev,
       { id: uid(), from: 'me', text: input.trim(), time: now },
     ]);
     setInput('');
 
-    // auto-reply (demo)
+    /* auto-reply (demo) */
     setTimeout(() => {
       setMessages((prev) => [
         ...prev,
         {
           id: uid(),
           from: 'guide',
-          text: 'Asante! I will get back to you shortly. (demo auto-reply)',
-          time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+          text: 'Asante! I will get back to you shortly.',
+          time: new Date().toLocaleTimeString([], {
+            hour: '2-digit',
+            minute: '2-digit',
+          }),
         },
       ]);
     }, 900);
   };
 
+  /* close on Escape */
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    document.addEventListener('keydown', onKey);
+    return () => document.removeEventListener('keydown', onKey);
+  }, [onClose]);
+
   return (
     <div
-      className="fixed inset-0 z-[60] bg-black/60 flex items-center justify-center p-3 sm:p-4"
+      className="fixed inset-0 z-[80] bg-black/60 flex items-center justify-center p-3 sm:p-4"
       onClick={onClose}
     >
       <div
@@ -73,11 +98,11 @@ function ChatModal({
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="flex items-center gap-3 p-4 border-b border-savanna-200 bg-savanna-50">
+        <div className="flex items-center gap-3 p-4 border-b border-savanna-200 bg-savanna-50 shrink-0">
           <img
             src={guide.photo}
             alt={guide.name}
-            className="w-10 h-10 rounded-full object-cover ring-2 ring-white"
+            className="w-10 h-10 rounded-full object-cover ring-2 ring-white shrink-0"
           />
           <div className="flex-1 min-w-0">
             <div className="font-bold text-sm text-savanna-900 truncate">
@@ -88,8 +113,9 @@ function ChatModal({
             </div>
           </div>
           <button
+            type="button"
             onClick={onClose}
-            className="p-2 rounded-lg hover:bg-savanna-100 text-savanna-700"
+            className="p-2 rounded-lg hover:bg-savanna-100 text-savanna-700 shrink-0"
             aria-label="Close chat"
           >
             <X size={18} />
@@ -110,7 +136,7 @@ function ChatModal({
                     : 'bg-white border border-savanna-200 text-savanna-900 rounded-bl-sm'
                 }`}
               >
-                <p>{m.text}</p>
+                <p className="whitespace-pre-wrap break-words">{m.text}</p>
                 <div
                   className={`text-[10px] mt-1 ${
                     m.from === 'me' ? 'text-savanna-200' : 'text-slate-400'
@@ -124,15 +150,21 @@ function ChatModal({
         </div>
 
         {/* Input */}
-        <div className="p-3 border-t border-savanna-200 flex gap-2">
+        <div className="p-3 border-t border-savanna-200 flex gap-2 shrink-0">
           <input
             value={input}
             onChange={(e) => setInput(e.target.value)}
-            onKeyDown={(e) => e.key === 'Enter' && send()}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                send();
+              }
+            }}
             placeholder="Type a message..."
             className="flex-1 px-3 py-2.5 rounded-xl border border-savanna-200 text-sm focus:outline-none focus:ring-2 focus:ring-savanna-400"
           />
           <button
+            type="button"
             onClick={send}
             disabled={!input.trim()}
             className="px-4 py-2.5 rounded-xl bg-savanna-600 text-white font-semibold hover:bg-savanna-700 transition disabled:opacity-50 flex items-center gap-1.5"
@@ -151,6 +183,7 @@ function ChatModal({
 
 export default function GuideDetail() {
   const { id } = useParams();
+  const navigate = useNavigate();
   const guide = guides.find((g) => g.id === id);
   const { user } = useAuth();
   const { addBooking, currency } = useApp();
@@ -161,6 +194,7 @@ export default function GuideDetail() {
   const [budget, setBudget] = useState<BudgetLevel>('mid');
   const [booked, setBooked] = useState<Booking | null>(null);
   const [chatOpen, setChatOpen] = useState(false);
+  const [error, setError] = useState('');
 
   /* ---- log guide view on mount ---- */
   useEffect(() => {
@@ -173,6 +207,7 @@ export default function GuideDetail() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [guide?.id]);
 
+  /* ---- 404 guard ---- */
   if (!guide) {
     return (
       <Container className="py-16 sm:py-20 text-center">
@@ -187,44 +222,52 @@ export default function GuideDetail() {
     );
   }
 
-  const total = guide.pricePerDay * people;
+  /* ---- pricing ---- */
+  const grossTotal = guide.pricePerDay * people;
+  const { commission, netAmount } = calculateCommission(grossTotal);
 
+  /* ---- booking handler ---- */
   const handleBook = () => {
     if (!user) {
-      alert('Please sign in to book.');
+      setError('Please sign in to book.');
       return;
     }
     if (!date) {
-      alert('Please select a date.');
+      setError('Please select a date.');
       return;
     }
-    const booking: Booking = {
-      id: uid(),
+
+    setError('');
+
+    const booking = addBooking({
       guideId: guide.id,
       date,
       people,
       budget,
-      total,
+      total: grossTotal,
       status: 'pending',
       qrCode: `TX-${uid().toUpperCase()}`,
       touristName: user.name,
       touristEmail: user.email,
-      createdAt: new Date().toISOString(),
-    };
-    addBooking(booking);
+    });
+
     setBooked(booking);
 
-    /* ---- log booking ---- */
+    /* log activity */
     log('booking_created', `Booked ${guide.name}`, {
-      description: `${date} · ${people} people · ${formatMoney(total, currency)}`,
-      link: '/dashboard/tourist?tab=bookings',
-      meta: { total, people, date },
+      description: `${date} · ${people} people · ${formatMoney(grossTotal, currency)}`,
+      link: '/tourist/billing',
+      meta: { total: grossTotal, people, date, commission },
     });
   };
 
+  /* ================================================================ */
+  /*  RENDER                                                          */
+  /* ================================================================ */
+
   return (
     <Container className="py-5 sm:py-6">
-      {/* Back + actions */}
+      {/* ============ BACK + ACTIONS ============ */}
       <div className="flex items-center justify-between mb-3 sm:mb-4">
         <Link
           to="/guides"
@@ -234,6 +277,7 @@ export default function GuideDetail() {
         </Link>
         <div className="flex items-center gap-2">
           <button
+            type="button"
             onClick={() => alert('Added to saved guides (demo)')}
             className="p-2 rounded-lg bg-white border border-savanna-200 hover:bg-savanna-50 text-savanna-700 transition"
             title="Save guide"
@@ -241,6 +285,7 @@ export default function GuideDetail() {
             <Heart size={18} />
           </button>
           <button
+            type="button"
             onClick={() => {
               navigator.clipboard.writeText(window.location.href);
               alert('Link copied!');
@@ -254,9 +299,9 @@ export default function GuideDetail() {
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-8">
-        {/* LEFT — guide details */}
+        {/* ============ LEFT — GUIDE DETAILS ============ */}
         <div className="lg:col-span-2 space-y-4 sm:space-y-6 min-w-0">
-          {/* ======= PROFILE HEADER CARD ======= */}
+          {/* ---------- PROFILE HEADER ---------- */}
           <div className="bg-white rounded-2xl border border-savanna-100 p-4 sm:p-6">
             <div className="flex flex-col xs:flex-row items-start gap-4 sm:gap-5">
               {/* Photo + chat button */}
@@ -266,8 +311,8 @@ export default function GuideDetail() {
                   alt={guide.name}
                   className="w-20 h-20 sm:w-24 sm:h-24 rounded-2xl object-cover ring-4 ring-savanna-100"
                 />
-                {/* ⭐ CHAT BUTTON NEAR PROFILE PHOTO ⭐ */}
                 <button
+                  type="button"
                   onClick={() => setChatOpen(true)}
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-ocean-600 text-white text-xs font-semibold hover:bg-ocean-700 transition shadow-sm"
                 >
@@ -282,7 +327,9 @@ export default function GuideDetail() {
                 </h1>
                 <div className="flex items-center gap-1 mt-1">
                   <Star size={16} className="fill-amber-500 text-amber-500" />
-                  <span className="font-bold text-savanna-900">{guide.rating}</span>
+                  <span className="font-bold text-savanna-900">
+                    {guide.rating}
+                  </span>
                   <span className="text-slate-400 text-sm">
                     ({guide.reviews} reviews)
                   </span>
@@ -296,22 +343,34 @@ export default function GuideDetail() {
             {/* Quick facts */}
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 sm:gap-3 mt-4 sm:mt-5">
               <div className="bg-savanna-50 rounded-xl p-3 text-center">
-                <Languages size={18} className="mx-auto text-savanna-600 mb-1" />
-                <div className="text-[11px] sm:text-xs text-slate-500">Languages</div>
+                <Languages
+                  size={18}
+                  className="mx-auto text-savanna-600 mb-1"
+                />
+                <div className="text-[11px] sm:text-xs text-slate-500">
+                  Languages
+                </div>
                 <div className="font-semibold text-xs sm:text-sm text-savanna-900">
                   {guide.languages.join(', ')}
                 </div>
               </div>
               <div className="bg-savanna-50 rounded-xl p-3 text-center">
-                <Briefcase size={18} className="mx-auto text-savanna-600 mb-1" />
-                <div className="text-[11px] sm:text-xs text-slate-500">Experience</div>
+                <Briefcase
+                  size={18}
+                  className="mx-auto text-savanna-600 mb-1"
+                />
+                <div className="text-[11px] sm:text-xs text-slate-500">
+                  Experience
+                </div>
                 <div className="font-semibold text-xs sm:text-sm text-savanna-900">
                   {guide.experience} years
                 </div>
               </div>
               <div className="bg-savanna-50 rounded-xl p-3 text-center">
                 <Users size={18} className="mx-auto text-savanna-600 mb-1" />
-                <div className="text-[11px] sm:text-xs text-slate-500">Price</div>
+                <div className="text-[11px] sm:text-xs text-slate-500">
+                  Price
+                </div>
                 <div className="font-semibold text-xs sm:text-sm text-savanna-900">
                   {formatMoney(guide.pricePerDay, currency)}/day
                 </div>
@@ -321,12 +380,14 @@ export default function GuideDetail() {
             {/* Quick action buttons */}
             <div className="flex gap-2 mt-4">
               <button
+                type="button"
                 onClick={() => setChatOpen(true)}
                 className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-ocean-600 text-white text-sm font-semibold hover:bg-ocean-700 transition"
               >
                 <MessageCircle size={16} /> Chat with Guide
               </button>
               <button
+                type="button"
                 onClick={() =>
                   document.getElementById('booking-card')?.scrollIntoView({
                     behavior: 'smooth',
@@ -339,7 +400,7 @@ export default function GuideDetail() {
             </div>
           </div>
 
-          {/* Specialties */}
+          {/* ---------- SPECIALTIES ---------- */}
           <div className="bg-white rounded-2xl border border-savanna-100 p-4 sm:p-6">
             <h2 className="font-bold text-base sm:text-lg text-savanna-900 mb-3">
               Specialties
@@ -356,7 +417,7 @@ export default function GuideDetail() {
             </div>
           </div>
 
-          {/* Availability */}
+          {/* ---------- AVAILABILITY ---------- */}
           <div className="bg-white rounded-2xl border border-savanna-100 p-4 sm:p-6">
             <h2 className="font-bold text-base sm:text-lg text-savanna-900 mb-3 flex items-center gap-2">
               <Calendar size={20} className="text-savanna-600" /> Availability
@@ -392,22 +453,34 @@ export default function GuideDetail() {
           </div>
         </div>
 
-        {/* RIGHT — booking card */}
+        {/* ============ RIGHT — BOOKING CARD ============ */}
         <div id="booking-card" className="lg:sticky lg:top-6 h-fit">
           <div className="bg-white rounded-2xl border border-savanna-200 p-4 sm:p-5 shadow-sm space-y-3 sm:space-y-4">
             <h3 className="font-bold text-base sm:text-lg text-savanna-900">
               Book {guide.name.split(' ')[0]}
             </h3>
 
+            {/* ---- CONFIRMED / CHECKOUT STATE ---- */}
             {booked ? (
               <div className="text-center space-y-3">
-                <CheckCircle size={44} className="mx-auto text-emerald-500" />
-                <h4 className="font-bold text-savanna-900">Booking Confirmed!</h4>
-                <p className="text-xs sm:text-sm text-slate-500">Your QR code:</p>
-                <div className="bg-savanna-50 rounded-xl p-3 sm:p-4 font-mono font-bold text-savanna-900 tracking-wider text-sm sm:text-base break-all">
+                <div className="w-16 h-16 rounded-full bg-emerald-100 flex items-center justify-center mx-auto">
+                  <CheckCircle size={32} className="text-emerald-600" />
+                </div>
+
+                <h4 className="font-bold text-savanna-900">
+                  Booking Created!
+                </h4>
+                <p className="text-xs text-slate-500">
+                  Complete payment to confirm your booking
+                </p>
+
+                {/* QR */}
+                <div className="bg-savanna-50 rounded-xl p-3 font-mono font-bold text-savanna-900 tracking-wider text-sm break-all">
                   {booked.qrCode}
                 </div>
-                <div className="text-left bg-savanna-50 rounded-xl p-3 text-xs sm:text-sm space-y-1">
+
+                {/* Summary */}
+                <div className="text-left bg-savanna-50 rounded-xl p-3 text-xs space-y-1.5">
                   <div className="flex justify-between">
                     <span className="text-slate-500">Date</span>
                     <span className="font-semibold">{booked.date}</span>
@@ -422,16 +495,58 @@ export default function GuideDetail() {
                       {formatMoney(booked.total, currency)}
                     </span>
                   </div>
+                  <div className="flex justify-between text-[11px] pt-1.5 border-t border-savanna-200">
+                    <span className="text-slate-500">
+                      Platform fee ({formatCommissionRate()})
+                    </span>
+                    <span className="font-semibold text-red-600">
+                      −{formatMoney(booked.commission ?? 0, currency)}
+                    </span>
+                  </div>
+                  <div className="flex justify-between text-[11px]">
+                    <span className="text-slate-500">Guide receives</span>
+                    <span className="font-bold text-emerald-700">
+                      {formatMoney(booked.netAmount ?? 0, currency)}
+                    </span>
+                  </div>
                 </div>
+
+                {/* ⭐ PROCEED TO CHECKOUT ⭐ */}
                 <button
+                  type="button"
+                  onClick={() => navigate(`/tourist/pay/${booked.id}`)}
+                  className="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl bg-savanna-600 text-white font-bold hover:bg-savanna-700 transition"
+                >
+                  <CreditCard size={18} /> Proceed to Checkout
+                </button>
+
+                <button
+                  type="button"
                   onClick={() => setBooked(null)}
-                  className="text-xs sm:text-sm text-savanna-700 font-semibold hover:underline"
+                  className="text-xs text-savanna-700 font-semibold hover:underline"
                 >
                   Book another
                 </button>
               </div>
             ) : (
+              /* ---- BOOKING FORM ---- */
               <>
+                {/* Error banner */}
+                {error && (
+                  <div className="bg-red-50 border border-red-200 text-red-700 text-xs px-3 py-2 rounded-xl flex items-start gap-2">
+                    <Info size={14} className="shrink-0 mt-0.5" />
+                    <span className="flex-1">{error}</span>
+                    <button
+                      type="button"
+                      onClick={() => setError('')}
+                      className="shrink-0"
+                    >
+                      <X size={12} />
+                    </button>
+                  </div>
+                )}
+
+                {/* Date */}
                 <div>
                   <label className="block text-xs sm:text-sm font-semibold text-savanna-900 mb-1.5">
                     Date
@@ -439,18 +554,23 @@ export default function GuideDetail() {
                   <input
                     type="date"
                     value={date}
-                    onChange={(e) => setDate(e.target.value)}
+                    onChange={(e) => {
+                      setDate(e.target.value);
+                      setError('');
+                    }}
                     min={new Date().toISOString().split('T')[0]}
                     className="w-full px-3 py-2.5 rounded-xl border border-savanna-200 text-sm focus:outline-none focus:ring-2 focus:ring-savanna-400"
                   />
                 </div>
 
+                {/* People */}
                 <div>
                   <label className="block text-xs sm:text-sm font-semibold text-savanna-900 mb-1.5">
                     People
                   </label>
                   <div className="flex items-center gap-2">
                     <button
+                      type="button"
                       onClick={() => setPeople(Math.max(1, people - 1))}
                       className="w-10 h-10 rounded-xl bg-savanna-50 hover:bg-savanna-100 font-bold"
                     >
@@ -460,6 +580,7 @@ export default function GuideDetail() {
                       {people}
                     </span>
                     <button
+                      type="button"
                       onClick={() => setPeople(people + 1)}
                       className="w-10 h-10 rounded-xl bg-savanna-50 hover:bg-savanna-100 font-bold"
                     >
@@ -468,13 +589,16 @@ export default function GuideDetail() {
                   </div>
                 </div>
 
+                {/* Budget */}
                 <div>
                   <label className="block text-xs sm:text-sm font-semibold text-savanna-900 mb-1.5">
                     Budget Level
                   </label>
                   <select
                     value={budget}
-                    onChange={(e) => setBudget(e.target.value as BudgetLevel)}
+                    onChange={(e) =>
+                      setBudget(e.target.value as BudgetLevel)
+                    }
                     className="w-full px-3 py-2.5 rounded-xl border border-savanna-200 text-sm focus:outline-none focus:ring-2 focus:ring-savanna-400"
                   >
                     <option value="low">Low</option>
@@ -483,19 +607,50 @@ export default function GuideDetail() {
                   </select>
                 </div>
 
-                <div className="bg-savanna-50 rounded-xl p-3 flex justify-between font-bold text-savanna-900 text-sm sm:text-base">
-                  <span>Total</span>
-                  <span>{formatMoney(total, currency)}</span>
+                {/* Live price breakdown */}
+                <div className="bg-savanna-50 rounded-xl p-3 space-y-2 text-sm">
+                  <div className="flex justify-between text-xs text-slate-500">
+                    <span>
+                      Guide fee ({people} ×{' '}
+                      {formatMoney(guide.pricePerDay, currency)})
+                    </span>
+                    <span className="font-semibold text-savanna-900">
+                      {formatMoney(grossTotal, currency)}
+                    </span>
+                  </div>
+                  <div className="flex justify-between text-xs text-slate-500">
+                    <span className="flex items-center gap-1">
+                      <DollarSign size={11} /> Platform fee (
+                      {formatCommissionRate()})
+                    </span>
+                    <span className="font-semibold text-red-600">
+                      −{formatMoney(commission, currency)}
+                    </span>
+                  </div>
+                  <div className="flex justify-between text-xs text-emerald-700">
+                    <span>Guide receives</span>
+                    <span className="font-bold">
+                      {formatMoney(netAmount, currency)}
+                    </span>
+                  </div>
+                  <div className="flex justify-between pt-2 border-t border-savanna-200 font-bold text-savanna-900 text-base">
+                    <span>You pay</span>
+                    <span>{formatMoney(grossTotal, currency)}</span>
+                  </div>
                 </div>
 
+                {/* Book button */}
                 <button
+                  type="button"
                   onClick={handleBook}
                   className="w-full py-2.5 sm:py-3 rounded-xl bg-savanna-600 text-white font-bold hover:bg-savanna-700 transition text-sm sm:text-base"
                 >
                   Book Now
                 </button>
 
+                {/* Chat button */}
                 <button
+                  type="button"
                   onClick={() => setChatOpen(true)}
                   className="w-full py-2.5 rounded-xl border border-savanna-200 text-savanna-800 font-semibold hover:bg-savanna-50 transition flex items-center justify-center gap-2 text-sm sm:text-base"
                 >
@@ -503,7 +658,7 @@ export default function GuideDetail() {
                 </button>
 
                 <p className="text-[10px] sm:text-xs text-slate-400 text-center">
-                  You won't be charged yet
+                  You won't be charged until checkout
                 </p>
               </>
             )}

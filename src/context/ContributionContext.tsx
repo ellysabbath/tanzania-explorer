@@ -2,6 +2,7 @@ import { createContext, useContext, useMemo, type ReactNode } from 'react';
 import { useHost } from './HostContext';
 import { usePayments } from './PaymentContext';
 import { useApp } from './AppContext';
+import { guides } from '../data/demoData';
 import type { ContributionRecord } from '../types';
 
 interface ContributionCtx {
@@ -19,19 +20,19 @@ interface ContributionCtx {
 
 const ContributionContext = createContext<ContributionCtx>({} as ContributionCtx);
 
-const PLATFORM_FEE = 0.1;
 const TITHE_RATE = 0.1;
 const OFFERING_RATE = 0.1;
 
 export function ContributionProvider({ children }: { children: ReactNode }) {
-  const { properties, bookings, profile } = useHost();
+  const { properties, bookings: hostBookings, profile } = useHost();
   const { payments } = usePayments();
-  const { itineraries } = useApp();
+  const { itineraries, bookings: appBookings } = useApp();
 
   const data = useMemo<ContributionCtx>(() => {
-    /* ---- HOSTS ---- */
+    /* ============ HOSTS ============ */
     const hostMap = new Map<string, ContributionRecord>();
 
+    /* Host property fees */
     payments
       .filter((p) => p.status === 'paid')
       .forEach((p) => {
@@ -54,13 +55,14 @@ export function ContributionProvider({ children }: { children: ReactNode }) {
         }
       });
 
+    /* Host stay-booking commissions (3%) */
     const hostCommissionByPeriod = new Map<string, { amount: number; count: number }>();
-    bookings
+    hostBookings
       .filter((b) => b.status === 'confirmed' || b.status === 'completed')
       .forEach((b) => {
         const period = b.checkIn.slice(0, 7);
         const entry = hostCommissionByPeriod.get(period) ?? { amount: 0, count: 0 };
-        entry.amount += b.commission;
+        entry.amount += b.commission ?? 0;
         entry.count += 1;
         hostCommissionByPeriod.set(period, entry);
       });
@@ -87,17 +89,51 @@ export function ContributionProvider({ children }: { children: ReactNode }) {
 
     const byHost = Array.from(hostMap.values()).sort((a, b) => b.amount - a.amount);
 
-    /* ---- GUIDES ---- */
-    const byGuide: ContributionRecord[] = [];
+    /* ============ GUIDES ============ */
+    const guideMap = new Map<string, ContributionRecord>();
+    appBookings
+      .filter(
+        (b) =>
+          b.guideId && (b.status === 'confirmed' || b.status === 'completed')
+      )
+      .forEach((b) => {
+        const guideId = b.guideId!;
+        const guideName =
+          guides.find((g) => g.id === guideId)?.name ?? 'Unknown Guide';
+        const period = b.date.slice(0, 7);
+        const key = `${guideId}-${period}`;
+        const existing = guideMap.get(key);
+        if (existing) {
+          existing.amount += b.commission ?? 0;
+          existing.count += 1;
+        } else {
+          guideMap.set(key, {
+            id: key,
+            role: 'guide',
+            name: guideName,
+            email: 'guide@tx.com',
+            amount: b.commission ?? 0,
+            count: 1,
+            period,
+            source: 'commission',
+          });
+        }
+      });
 
-    /* ---- TOURISTS ---- */
+    const byGuide = Array.from(guideMap.values()).sort(
+      (a, b) => b.amount - a.amount
+    );
+
+    /* ============ TOURISTS ============ */
     const touristMap = new Map<string, ContributionRecord>();
-    bookings
+
+    /* From host bookings (commission) */
+    hostBookings
       .filter((b) => b.status === 'confirmed' || b.status === 'completed')
       .forEach((b) => {
         const key = `${b.touristEmail || 'guest'}-${b.checkIn.slice(0, 7)}`;
         const existing = touristMap.get(key);
-        const amount = b.commission;
+        const amount = b.commission ?? 0;
         if (existing) {
           existing.amount += amount;
           existing.count += 1;
@@ -115,18 +151,43 @@ export function ContributionProvider({ children }: { children: ReactNode }) {
         }
       });
 
-    const byTourist = Array.from(touristMap.values()).sort((a, b) => b.amount - a.amount);
+    /* From guide bookings (commission) */
+    appBookings
+      .filter((b) => b.status === 'confirmed' || b.status === 'completed')
+      .forEach((b) => {
+        const key = `${b.touristEmail || 'guest'}-${b.date.slice(0, 7)}`;
+        const existing = touristMap.get(key);
+        const amount = b.commission ?? 0;
+        if (existing) {
+          existing.amount += amount;
+          existing.count += 1;
+        } else {
+          touristMap.set(key, {
+            id: key,
+            role: 'tourist',
+            name: b.touristName || 'Guest',
+            email: b.touristEmail || 'guest@example.com',
+            amount,
+            count: 1,
+            period: b.date.slice(0, 7),
+            source: 'service-fee',
+          });
+        }
+      });
 
-    /* ---- TOTAL ---- */
+    const byTourist = Array.from(touristMap.values()).sort(
+      (a, b) => b.amount - a.amount
+    );
+
+    /* ============ TOTAL ============ */
     const allRecords = [...byHost, ...byGuide, ...byTourist];
     const totalProfit = allRecords.reduce((s, r) => s + r.amount, 0);
 
-    /* ---- TITHE & OFFERING ---- */
-    const tithe = totalProfit * TITHE_RATE;          // 10% of profit
-    const offering = totalProfit * OFFERING_RATE;    // 10% of total profit
+    const tithe = totalProfit * TITHE_RATE;
+    const offering = totalProfit * OFFERING_RATE;
     const netProfit = totalProfit - tithe - offering;
 
-    /* ---- BY SOURCE ---- */
+    /* ============ BY SOURCE ============ */
     const sourceMap = new Map<string, { amount: number; count: number }>();
     allRecords.forEach((r) => {
       const entry = sourceMap.get(r.source) ?? { amount: 0, count: 0 };
@@ -138,7 +199,7 @@ export function ContributionProvider({ children }: { children: ReactNode }) {
       .map(([source, d]) => ({ source, ...d }))
       .sort((a, b) => b.amount - a.amount);
 
-    /* ---- BY MONTH ---- */
+    /* ============ BY MONTH ============ */
     const monthMap = new Map<string, number>();
     allRecords.forEach((r) => {
       monthMap.set(r.period, (monthMap.get(r.period) ?? 0) + r.amount);
@@ -159,7 +220,7 @@ export function ContributionProvider({ children }: { children: ReactNode }) {
       byMonth,
       allRecords,
     };
-  }, [payments, bookings, properties, profile, itineraries]);
+  }, [payments, hostBookings, appBookings, properties, profile, itineraries]);
 
   return (
     <ContributionContext.Provider value={data}>

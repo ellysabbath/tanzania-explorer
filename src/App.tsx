@@ -6,6 +6,8 @@ import { HostProvider } from './context/HostContext';
 import { ActivityProvider } from './context/ActivityContext';
 import { PaymentProvider } from './context/PaymentContext';
 import { ChatProvider } from './context/ChatContext';
+import { TouristPaymentProvider } from './context/TouristPaymentContext';
+
 import { UsersProvider } from './context/UsersContext';
 import { TithePaymentProvider } from './context/TithePaymentContext';
 import { NotificationProvider } from './context/NotificationContext';
@@ -69,6 +71,9 @@ import AdminPlaces from './pages/admin/AdminPlaces';
 import HostBillingHistory from './pages/host/HostBillingHistory';
 import AdminBillingHistory from './pages/admin/AdminBillingHistory';
 import AdminUsers from './pages/admin/AdminUsers';
+import TouristBillingHistory from './pages/tourist/TouristBillingHistory';
+import TouristPayments from './pages/tourist/TouristPayments';
+import TouristMakePayment from './pages/tourist/TouristMakePayment';
 
 /* ------------------------------------------------------------------ */
 /*  LAYOUT                                                             */
@@ -146,6 +151,31 @@ function Layout() {
                   </Protected>
                 }
               />
+              <Route
+  path="/tourist/payments"
+  element={
+    <Protected role="tourist">
+      <TouristPayments />
+    </Protected>
+  }
+/>
+
+<Route
+  path="/tourist/pay/:bookingId"
+  element={
+    <Protected role="tourist">
+      <TouristMakePayment />
+    </Protected>
+  }
+/>
+<Route
+  path="/tourist/billing"
+  element={
+    <Protected role="tourist">
+      <TouristBillingHistory />
+    </Protected>
+  }
+/>
               <Route
                 path="/dashboard/guide"
                 element={
@@ -364,9 +394,11 @@ export default function App() {
                   <ContributionProvider>
                     <TithePaymentProvider>
                       <UsersProvider>
-                        <BrowserRouter>
-                          <Layout />
-                        </BrowserRouter>
+                        <TouristPaymentProvider>
+                          <BrowserRouter>
+                            <Layout />
+                          </BrowserRouter>
+                        </TouristPaymentProvider>
                       </UsersProvider>
                     </TithePaymentProvider>
                   </ContributionProvider>

@@ -1,179 +1,157 @@
+import { useState, useMemo } from 'react';
 import { useSearchParams } from 'react-router-dom';
-import { useState } from 'react';
-import { Route, Plus, Trash2, Share2, MapPin, Save } from 'lucide-react';
-import { places } from '../data/demoData';
+import { Calculator, Users, Calendar, Lightbulb, Check } from 'lucide-react';
+import { places, budgetOptions } from '../data/demoData';
 import { useApp } from '../context/AppContext';
-import { uid, formatMoney } from '../lib/utils';
-import type { Itinerary, ItineraryItem } from '../types';
-import Container from '../components/Container';
+import { formatMoney } from '../lib/utils';
 
-export default function ItineraryPage() {
+export default function BudgetPlanner() {
   const [params] = useSearchParams();
-  const { itineraries, addItinerary, deleteItinerary, currency } = useApp();
-  const [name, setName] = useState('My Tanzania Trip');
-  const [items, setItems] = useState<ItineraryItem[]>(
-    params.get('place') ? [{ placeId: params.get('place')!, days: 1 }] : []
-  );
-  const [selectedPlace, setSelectedPlace] = useState(places[0].id);
+  const initialPlace = params.get('place') ?? places[0].id;
+  const [placeId, setPlaceId] = useState(initialPlace);
+  const [days, setDays] = useState(3);
+  const [people, setPeople] = useState(2);
+  const [showCompare, setShowCompare] = useState(true);
+  const { currency } = useApp();
 
-  const addPlace = () => {
-    if (items.find((i) => i.placeId === selectedPlace)) return;
-    setItems([...items, { placeId: selectedPlace, days: 1 }]);
-  };
+  const place = places.find((p) => p.id === placeId) ?? places[0];
 
-  const removePlace = (id: string) => setItems(items.filter((i) => i.placeId !== id));
-  const setDays = (id: string, days: number) => setItems(items.map((i) => (i.placeId === id ? { ...i, days } : i)));
-
-  const saveItinerary = () => {
-    if (!items.length) return;
-    const it: Itinerary = { id: uid(), name, items, createdAt: new Date().toISOString() };
-    addItinerary(it);
-    setItems([]);
-    setName('My Tanzania Trip');
-  };
-
-  const totalDays = items.reduce((s, i) => s + i.days, 0);
-  const totalCost = items.reduce((s, i) => {
-    const place = places.find((p) => p.id === i.placeId);
-    return s + (place ? place.entryFees.nonResident * 1000 + i.days * 150 : 0);
-  }, 0);
-
-  const shareItinerary = () => {
-    const text = `My Tanzania Trip: ${name}\n` + items.map((i, idx) => {
-      const p = places.find((pl) => pl.id === i.placeId);
-      return `Day ${idx + 1}: ${p?.name} (${i.days} day${i.days > 1 ? 's' : ''})`;
-    }).join('\n');
-    navigator.clipboard.writeText(text);
-    alert('Itinerary copied to clipboard!');
-  };
-
-  const dayPlan: { day: number; placeName: string }[] = [];
-  let day = 1;
-  items.forEach((i) => {
-    const p = places.find((pl) => pl.id === i.placeId);
-    for (let d = 0; d < i.days; d++) {
-      dayPlan.push({ day: day++, placeName: p?.name ?? '' });
-    }
-  });
+  const calc = useMemo(() => {
+    return budgetOptions.map((b) => {
+      const accommodation = b.accommodation * days;
+      const food = b.food * days;
+      const transport = b.transport * 2; // round trip estimate
+      const entry = place.entryFees.nonResident * people;
+      const guide = b.guide * days;
+      const perPerson = accommodation + food + transport + entry + guide;
+      const total = perPerson * people;
+      return { ...b, accommodation, food, transport, entry, guide, perPerson, total };
+    });
+  }, [place, days, people]);
 
   return (
-    <Container className="py-6 sm:py-8">
-      <div className="mb-5 sm:mb-8">
-        <h1 className="text-2xl sm:text-3xl font-extrabold text-savanna-900 flex items-center gap-2">
-          <Route className="text-savanna-600" /> Trip Planner
+    <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div className="mb-8">
+        <h1 className="text-3xl font-extrabold text-savanna-900 flex items-center gap-2">
+          <Calculator className="text-savanna-600" /> Budget Planner
         </h1>
-        <p className="text-sm sm:text-base text-slate-500 mt-1">Build your day-by-day itinerary and save it</p>
+        <p className="text-slate-500 mt-1">Compare Low, Mid, and Luxury costs side-by-side</p>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 lg:gap-8">
-        {/* Builder */}
-        <div className="lg:col-span-2 space-y-4 sm:space-y-6 min-w-0">
-          <div className="bg-white rounded-2xl border border-savanna-200 p-4 sm:p-5">
-            <label className="block text-xs sm:text-sm font-semibold text-savanna-900 mb-2">Trip Name</label>
-            <input value={name} onChange={(e) => setName(e.target.value)} className="w-full px-4 py-2.5 rounded-xl border border-savanna-200 text-sm sm:text-base focus:outline-none focus:ring-2 focus:ring-savanna-400 mb-3 sm:mb-4" />
-
-            <div className="flex flex-col sm:flex-row gap-2">
-              <select value={selectedPlace} onChange={(e) => setSelectedPlace(e.target.value)} className="flex-1 px-3 py-2.5 rounded-xl border border-savanna-200 text-sm sm:text-base focus:outline-none focus:ring-2 focus:ring-savanna-400">
-                {places.map((p) => <option key={p.id} value={p.id}>{p.name} — {p.region}</option>)}
-              </select>
-              <button onClick={addPlace} className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-savanna-600 text-white text-sm sm:text-base font-semibold hover:bg-savanna-700 transition shrink-0">
-                <Plus size={18} /> Add
-              </button>
-            </div>
-          </div>
-
-          {items.length === 0 ? (
-            <div className="text-center py-12 sm:py-16 bg-white rounded-2xl border border-dashed border-savanna-300">
-              <Route size={40} className="mx-auto text-savanna-300 mb-3" />
-              <p className="text-slate-500 text-sm sm:text-base px-4">No places added yet. Add a destination above to start building your trip.</p>
-            </div>
-          ) : (
-            <div className="space-y-2 sm:space-y-3">
-              {items.map((item) => {
-                const p = places.find((pl) => pl.id === item.placeId);
-                if (!p) return null;
-                return (
-                  <div key={item.placeId} className="bg-white rounded-2xl border border-savanna-200 p-3 sm:p-4 flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4">
-                    <div className="flex items-center gap-3 flex-1 min-w-0">
-                      <img src={p.image} alt={p.name} className="w-14 h-14 sm:w-16 sm:h-16 rounded-xl object-cover shrink-0" />
-                      <div className="min-w-0">
-                        <h4 className="font-bold text-savanna-900 text-sm sm:text-base line-clamp-1">{p.name}</h4>
-                        <p className="text-xs text-slate-500 flex items-center gap-1"><MapPin size={12} /> {p.region}</p>
-                      </div>
-                    </div>
-                    <div className="flex items-center justify-between sm:justify-end gap-2 sm:shrink-0">
-                      <div className="flex items-center gap-2">
-                        <button onClick={() => setDays(item.placeId, Math.max(1, item.days - 1))} className="w-8 h-8 rounded-lg bg-savanna-50 hover:bg-savanna-100 font-bold">−</button>
-                        <span className="w-8 text-center font-semibold text-sm sm:text-base">{item.days}</span>
-                        <button onClick={() => setDays(item.placeId, item.days + 1)} className="w-8 h-8 rounded-lg bg-savanna-50 hover:bg-savanna-100 font-bold">+</button>
-                      </div>
-                      <button onClick={() => removePlace(item.placeId)} className="p-2 rounded-lg text-red-500 hover:bg-red-50 transition">
-                        <Trash2 size={18} />
-                      </button>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          )}
-
-          {items.length > 0 && (
-            <div className="bg-white rounded-2xl border border-savanna-200 p-4 sm:p-5">
-              <h3 className="font-bold text-savanna-900 mb-3 text-sm sm:text-base">Day-by-Day Plan</h3>
-              <div className="space-y-1.5 sm:space-y-2">
-                {dayPlan.map((d) => (
-                  <div key={d.day} className="flex items-center gap-3 text-xs sm:text-sm">
-                    <span className="w-14 font-bold text-savanna-700 shrink-0">Day {d.day}</span>
-                    <span className="text-slate-600">{d.placeName}</span>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {items.length > 0 && (
-            <div className="flex flex-col sm:flex-row flex-wrap gap-2 sm:gap-3">
-              <button onClick={saveItinerary} className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-savanna-600 text-white text-sm sm:text-base font-semibold hover:bg-savanna-700 transition">
-                <Save size={18} /> Save Itinerary
-              </button>
-              <button onClick={shareItinerary} className="inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl border border-savanna-200 text-savanna-800 text-sm sm:text-base font-semibold hover:bg-savanna-50 transition">
-                <Share2 size={18} /> Share
-              </button>
-            </div>
-          )}
+      {/* Inputs */}
+      <div className="bg-white rounded-2xl border border-savanna-200 p-5 mb-6 grid sm:grid-cols-3 gap-4">
+        <div>
+          <label className="block text-sm font-semibold text-savanna-900 mb-1.5">Destination</label>
+          <select value={placeId} onChange={(e) => setPlaceId(e.target.value)} className="w-full px-3 py-2.5 rounded-xl border border-savanna-200 focus:outline-none focus:ring-2 focus:ring-savanna-400">
+            {places.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}
+          </select>
         </div>
-
-        {/* Summary */}
-        <div className="space-y-3 sm:space-y-4">
-          <div className="bg-gradient-to-br from-savanna-600 to-savanna-800 rounded-2xl p-4 sm:p-5 text-white">
-            <h3 className="font-bold text-base sm:text-lg mb-3">Trip Summary</h3>
-            <div className="space-y-2 text-xs sm:text-sm">
-              <div className="flex justify-between"><span className="text-savanna-200">Places</span><span className="font-bold">{items.length}</span></div>
-              <div className="flex justify-between"><span className="text-savanna-200">Total Days</span><span className="font-bold">{totalDays}</span></div>
-              <div className="flex justify-between"><span className="text-savanna-200">Est. Entry Fees</span><span className="font-bold">{formatMoney(totalCost, currency)}</span></div>
-            </div>
+        <div>
+          <label className="block text-sm font-semibold text-savanna-900 mb-1.5 flex items-center gap-1"><Calendar size={14} /> Days</label>
+          <div className="flex gap-2">
+            {[1, 3, 7].map((d) => (
+              <button key={d} onClick={() => setDays(d)} className={`flex-1 py-2 rounded-xl font-semibold text-sm transition ${days === d ? 'bg-savanna-600 text-white' : 'bg-savanna-50 text-savanna-800 hover:bg-savanna-100'}`}>
+                {d}d
+              </button>
+            ))}
           </div>
-
-          {itineraries.length > 0 && (
-            <div className="bg-white rounded-2xl border border-savanna-200 p-4 sm:p-5">
-              <h3 className="font-bold text-savanna-900 mb-3 text-sm sm:text-base">Saved Itineraries</h3>
-              <div className="space-y-2">
-                {itineraries.map((it) => (
-                  <div key={it.id} className="flex items-center justify-between gap-2 p-2.5 sm:p-3 rounded-xl bg-savanna-50">
-                    <div className="min-w-0">
-                      <div className="font-semibold text-xs sm:text-sm text-savanna-900 truncate">{it.name}</div>
-                      <div className="text-[11px] sm:text-xs text-slate-500">{it.items.length} places · {it.items.reduce((s, x) => s + x.days, 0)} days</div>
-                    </div>
-                    <button onClick={() => deleteItinerary(it.id)} className="p-1.5 rounded-lg text-red-500 hover:bg-red-100 transition shrink-0">
-                      <Trash2 size={16} />
-                    </button>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
+        </div>
+        <div>
+          <label className="block text-sm font-semibold text-savanna-900 mb-1.5 flex items-center gap-1"><Users size={14} /> People</label>
+          <div className="flex items-center gap-2">
+            <button onClick={() => setPeople(Math.max(1, people - 1))} className="w-10 h-10 rounded-xl bg-savanna-50 hover:bg-savanna-100 font-bold text-savanna-800">−</button>
+            <span className="flex-1 text-center font-bold text-lg text-savanna-900">{people}</span>
+            <button onClick={() => setPeople(people + 1)} className="w-10 h-10 rounded-xl bg-savanna-50 hover:bg-savanna-100 font-bold text-savanna-800">+</button>
+          </div>
         </div>
       </div>
-    </Container>
+
+      {/* Budget cards */}
+      <div className="grid lg:grid-cols-3 gap-6">
+        {calc.map((b) => (
+          <div key={b.level} className={`relative rounded-2xl border-2 p-6 transition ${b.level === 'low' ? 'border-emerald-200 bg-emerald-50/30' : b.level === 'mid' ? 'border-ocean-200 bg-ocean-50/30' : 'border-amber-200 bg-amber-50/30'}`}>
+            <div className="flex items-center justify-between mb-4">
+              <div>
+                <h3 className="text-xl font-extrabold text-savanna-900">{b.label}</h3>
+                <p className="text-xs text-slate-500 mt-0.5">{b.description}</p>
+              </div>
+              <span className={`text-xs font-bold uppercase px-2.5 py-1 rounded-full ${b.level === 'low' ? 'bg-emerald-200 text-emerald-800' : b.level === 'mid' ? 'bg-ocean-200 text-ocean-800' : 'bg-amber-200 text-amber-800'}`}>
+                {b.level}
+              </span>
+            </div>
+
+            <div className="text-center py-4 mb-4 bg-white rounded-xl">
+              <div className="text-xs text-slate-500">Total for {people} people, {days} days</div>
+              <div className="text-3xl font-extrabold text-savanna-900 mt-1">{formatMoney(b.total, currency)}</div>
+              <div className="text-xs text-slate-400 mt-1">{formatMoney(b.perPerson, currency)} per person</div>
+            </div>
+
+            <div className="space-y-2 text-sm">
+              {[
+                { label: 'Accommodation', value: b.accommodation },
+                { label: 'Food', value: b.food },
+                { label: 'Transport', value: b.transport },
+                { label: 'Entry Fees', value: b.entry },
+                { label: 'Guide', value: b.guide },
+              ].map((row) => (
+                <div key={row.label} className="flex items-center justify-between py-1">
+                  <span className="text-slate-600">{row.label}</span>
+                  <span className="font-semibold text-savanna-900">{formatMoney(row.value, currency)}</span>
+                </div>
+              ))}
+            </div>
+
+            <div className="mt-4 pt-4 border-t border-savanna-100">
+              <div className="flex items-center gap-1.5 text-sm font-semibold text-savanna-900 mb-2">
+                <Lightbulb size={16} className="text-amber-500" /> Money-Saving Tips
+              </div>
+              <ul className="space-y-1.5 text-xs text-slate-600">
+                {b.tips.map((t, i) => (
+                  <li key={i} className="flex gap-1.5"><Check size={12} className="text-emerald-600 mt-0.5 shrink-0" />{t}</li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        ))}
+      </div>
+
+      {/* Comparison table */}
+      {showCompare && (
+        <div className="mt-8 bg-white rounded-2xl border border-savanna-200 overflow-hidden">
+          <div className="px-5 py-4 border-b border-savanna-100 flex items-center justify-between">
+            <h3 className="font-bold text-savanna-900">Side-by-Side Comparison</h3>
+            <button onClick={() => setShowCompare(false)} className="text-sm text-slate-500 hover:text-savanna-800">Hide</button>
+          </div>
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead className="bg-savanna-50">
+                <tr>
+                  <th className="text-left px-5 py-3 font-semibold text-savanna-900">Cost Item</th>
+                  {calc.map((b) => <th key={b.level} className="text-center px-4 py-3 font-semibold text-savanna-900 capitalize">{b.label}</th>)}
+                </tr>
+              </thead>
+              <tbody>
+                {[
+                  { label: 'Accommodation', key: 'accommodation' as const },
+                  { label: 'Food', key: 'food' as const },
+                  { label: 'Transport', key: 'transport' as const },
+                  { label: 'Entry Fees', key: 'entry' as const },
+                  { label: 'Guide', key: 'guide' as const },
+                ].map((row) => (
+                  <tr key={row.label} className="border-t border-savanna-100">
+                    <td className="px-5 py-3 text-slate-600">{row.label}</td>
+                    {calc.map((b) => <td key={b.level} className="text-center px-4 py-3 font-medium text-savanna-900">{formatMoney(b[row.key], currency)}</td>)}
+                  </tr>
+                ))}
+                <tr className="border-t-2 border-savanna-200 bg-savanna-50 font-bold">
+                  <td className="px-5 py-3 text-savanna-900">Total ({people} people)</td>
+                  {calc.map((b) => <td key={b.level} className="text-center px-4 py-3 text-savanna-900">{formatMoney(b.total, currency)}</td>)}
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+    </div>
   );
 }

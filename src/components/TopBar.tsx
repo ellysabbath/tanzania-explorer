@@ -4,12 +4,11 @@ import {
   Compass, Map, Calculator, Route, Users, BedDouble, Info,
   User as UserIcon, LogOut, Settings, Menu, X, ChevronDown, Shield,
   Briefcase, Building2, LayoutDashboard, ShoppingCart, Bell,
-  Check, CheckCheck, Trash2, Calendar, MapPin, Route as RouteIcon,
+  Check, CheckCheck, Calendar, MapPin, Route as RouteIcon,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useApp } from '../context/AppContext';
 import { useNotifications } from '../context/NotificationContext';
-import { places } from '../data/demoData';
 
 /* ------------------------------------------------------------------ */
 /*  PUBLIC NAV                                                         */
@@ -32,7 +31,7 @@ const publicNav = [
 const dashboardFor = (role: string) => {
   switch (role) {
     case 'admin':
-      return { to: '/admin', label: 'Admin Panel', icon: Shield };
+      return { to: '/admin/overview', label: 'Admin Panel', icon: Shield };
     case 'guide':
       return { to: '/dashboard/guide', label: 'Guide Dashboard', icon: Briefcase };
     case 'host':
@@ -59,6 +58,38 @@ function timeAgo(iso: string): string {
 }
 
 /* ------------------------------------------------------------------ */
+/*  BRAND LOGO COMPONENT                                               */
+/* ------------------------------------------------------------------ */
+
+function BrandLogo({
+  size = 'md',
+  showText = true,
+}: {
+  size?: 'sm' | 'md';
+  showText?: boolean;
+}) {
+  const boxSize = size === 'sm' ? 'w-8 h-8' : 'w-9 h-9';
+  const textSize = size === 'sm' ? 'text-sm' : 'text-base';
+
+  return (
+    <Link to="/" className="flex items-center gap-2 min-w-0 shrink-0">
+      <div
+        className={`${boxSize} rounded-xl bg-gradient-to-br from-savanna-500 to-amber-600 flex items-center justify-center text-white font-extrabold shadow-md`}
+      >
+        O
+      </div>
+      {showText && (
+        <span
+          className={`font-extrabold ${textSize} tracking-tight text-savanna-900 whitespace-nowrap`}
+        >
+          Oppulant<span className="text-ocean-600">Travellers</span>
+        </span>
+      )}
+    </Link>
+  );
+}
+
+/* ------------------------------------------------------------------ */
 /*  PROPS                                                              */
 /* ------------------------------------------------------------------ */
 
@@ -74,7 +105,8 @@ interface TopBarProps {
 export default function TopBar({ sidebarOpen, setSidebarOpen }: TopBarProps) {
   const { user, logout } = useAuth();
   const { itineraries } = useApp();
-  const { notifications, unreadCount, markAsRead, markAllRead } = useNotifications();
+  const { notifications, unreadCount, markAsRead, markAllRead } =
+    useNotifications();
   const { pathname } = useLocation();
   const navigate = useNavigate();
 
@@ -91,9 +123,12 @@ export default function TopBar({ sidebarOpen, setSidebarOpen }: TopBarProps) {
   useEffect(() => {
     const onClick = (e: MouseEvent) => {
       const target = e.target as Node;
-      if (dropdownRef.current && !dropdownRef.current.contains(target)) setDropdownOpen(false);
-      if (cartRef.current && !cartRef.current.contains(target)) setCartOpen(false);
-      if (notifRef.current && !notifRef.current.contains(target)) setNotifOpen(false);
+      if (dropdownRef.current && !dropdownRef.current.contains(target))
+        setDropdownOpen(false);
+      if (cartRef.current && !cartRef.current.contains(target))
+        setCartOpen(false);
+      if (notifRef.current && !notifRef.current.contains(target))
+        setNotifOpen(false);
     };
     document.addEventListener('mousedown', onClick);
     return () => document.removeEventListener('mousedown', onClick);
@@ -148,14 +183,7 @@ export default function TopBar({ sidebarOpen, setSidebarOpen }: TopBarProps) {
       <header className="sticky top-0 z-50 bg-white/95 backdrop-blur-md border-b border-savanna-200 shadow-sm">
         <div className="max-w-7xl mx-auto px-3 sm:px-5 md:px-6 lg:px-8 h-14 sm:h-16 flex items-center justify-between gap-2">
           {/* Logo */}
-          <Link to="/" className="flex items-center gap-2 min-w-0 shrink-0">
-            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-savanna-500 to-amber-600 flex items-center justify-center text-white font-bold shadow-md">
-              T
-            </div>
-            <span className="font-extrabold text-sm sm:text-base tracking-tight text-savanna-900 whitespace-nowrap">
-              Oppulant<span className="text-ocean-600">Travellers</span>
-            </span>
-          </Link>
+          <BrandLogo />
 
           {/* Desktop nav */}
           <nav className="hidden lg:flex items-center gap-0.5 xl:gap-1">
@@ -246,7 +274,6 @@ export default function TopBar({ sidebarOpen, setSidebarOpen }: TopBarProps) {
   const dashboard = dashboardFor(user.role);
   const tripCount = itineraries.length;
 
-  // Compute total days & places for the cart summary
   const totalDays = itineraries.reduce(
     (sum, it) => sum + it.items.reduce((s, i) => s + i.days, 0),
     0
@@ -268,14 +295,7 @@ export default function TopBar({ sidebarOpen, setSidebarOpen }: TopBarProps) {
             {sidebarOpen ? <X size={20} /> : <Menu size={20} />}
           </button>
 
-          <Link to="/" className="flex items-center gap-2 min-w-0">
-            <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-br from-savanna-500 to-amber-600 flex items-center justify-center text-white font-bold shadow-md shrink-0">
-              T
-            </div>
-            <span className="font-extrabold text-sm sm:text-base tracking-tight text-savanna-900 whitespace-nowrap hidden xs:inline">
-              Oppulant<span className="text-ocean-600">Travellers</span>
-            </span>
-          </Link>
+          <BrandLogo showText size="md" />
         </div>
 
         {/* Right: cart + notifications + profile */}
@@ -333,7 +353,7 @@ export default function TopBar({ sidebarOpen, setSidebarOpen }: TopBarProps) {
                       onClick={() => setCartOpen(false)}
                       className="inline-block mt-2 text-xs text-savanna-700 font-semibold hover:underline"
                     >
-                      Start planning →
+                      Start planning
                     </Link>
                   </div>
                 ) : (
@@ -370,7 +390,7 @@ export default function TopBar({ sidebarOpen, setSidebarOpen }: TopBarProps) {
                   </div>
                 )}
 
-                {/* Footer with Proceed button */}
+                {/* Footer */}
                 {tripCount > 0 && (
                   <div className="p-3 border-t border-savanna-100 bg-savanna-50/50">
                     <Link
@@ -436,10 +456,7 @@ export default function TopBar({ sidebarOpen, setSidebarOpen }: TopBarProps) {
                 {/* List */}
                 {notifications.length === 0 ? (
                   <div className="px-4 py-8 text-center">
-                    <Bell
-                      size={32}
-                      className="mx-auto text-savanna-300 mb-2"
-                    />
+                    <Bell size={32} className="mx-auto text-savanna-300 mb-2" />
                     <p className="text-xs text-slate-500">
                       No notifications yet.
                     </p>

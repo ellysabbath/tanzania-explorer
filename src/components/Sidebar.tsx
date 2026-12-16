@@ -6,6 +6,7 @@ import {
   TrendingUp, DollarSign, Calendar, User as UserIcon,
   MessageCircle, CreditCard, FileCheck, Star,
   HandCoins, Receipt, Users as UsersIcon,
+  Wallet,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { useHost } from '../context/HostContext';
@@ -16,13 +17,17 @@ import { usePayments } from '../context/PaymentContext';
 /* ------------------------------------------------------------------ */
 
 const publicNav = [
-  { to: '/', label: 'Home', icon: Home },
   { to: '/discover', label: 'Discover', icon: Map },
   { to: '/planner', label: 'Budget Planner', icon: Calculator },
   { to: '/itinerary', label: 'Itinerary', icon: Route },
   { to: '/guides', label: 'Guides', icon: Users },
   { to: '/stays', label: 'Stays', icon: BedDouble },
   { to: '/info', label: 'Travel Info', icon: Info },
+];
+
+const touristNav = [
+  { to: '/tourist/payments', label: 'My Wallet', icon: Wallet },
+  { to: '/tourist/billing', label: 'Billing History', icon: Receipt },
 ];
 
 const hostNav = [
@@ -45,27 +50,34 @@ const adminNav = [
   { to: '/admin/payments', label: 'Payments', icon: DollarSign },
   { to: '/admin/billing', label: 'Billing History', icon: Receipt },
   { to: '/admin/tithes', label: 'Tithes & Offerings', icon: HandCoins },
-  { to: '/admin/users', label: 'Users', icon: UsersIcon },        // NEW
+  { to: '/admin/users', label: 'Users', icon: UsersIcon },
   { to: '/admin/guides', label: 'Guides', icon: Users },
   { to: '/admin/places', label: 'Places', icon: Star },
 ];
 
 const dashboardFor = (role: string) => {
   switch (role) {
-    case 'admin':  return { to: '/admin/overview', label: 'Admin Panel', icon: Shield };
-    case 'guide':  return { to: '/dashboard/guide', label: 'Guide Dashboard', icon: Briefcase };
-    case 'host':   return { to: '/host/overview', label: 'Host Dashboard', icon: Building2 };
-    default:       return { to: '/dashboard/tourist', label: 'My Dashboard', icon: Compass };
+    case 'admin':
+      return { to: '/admin/overview', label: 'Admin Panel', icon: Shield };
+    case 'guide':
+      return { to: '/dashboard/guide', label: 'Guide Dashboard', icon: Briefcase };
+    case 'host':
+      return { to: '/host/overview', label: 'Host Dashboard', icon: Building2 };
+    default:
+      return { to: '/dashboard/tourist', label: 'My Dashboard', icon: Compass };
   }
 };
 
-/* role → icon (replaces emojis) */
 const roleIcon = (role: string) => {
   switch (role) {
-    case 'admin': return Shield;
-    case 'guide': return Briefcase;
-    case 'host':  return Building2;
-    default:      return Compass;
+    case 'admin':
+      return Shield;
+    case 'guide':
+      return Briefcase;
+    case 'host':
+      return Building2;
+    default:
+      return Compass;
   }
 };
 
@@ -168,7 +180,8 @@ export default function Sidebar({ open, setOpen }: SidebarProps) {
         `}
         aria-label="Main navigation"
       >
-        <nav className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden overscroll-contain no-scrollbar py-3 px-2 space-y-1">
+        {/* ============ SCROLLABLE NAV ============ */}
+        <nav className="sidebar-scroll flex-1 min-h-0 overflow-y-auto overflow-x-hidden overscroll-contain py-3 px-2 space-y-1">
           {/* ROLE DASHBOARD LINK */}
           <SidebarLink
             to={dashboard.to}
@@ -180,7 +193,31 @@ export default function Sidebar({ open, setOpen }: SidebarProps) {
             accent
           />
 
-          {/* HOST SUB-NAV */}
+          {/* ============ TOURIST SUB-NAV ============ */}
+          {user.role === 'tourist' && (
+            <>
+              <div className="my-2 mx-2 border-t border-savanna-100" />
+              <div className={`px-3 pb-1 ${open ? '' : 'lg:hidden'}`}>
+                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">
+                  Tourist Menu
+                </span>
+              </div>
+              {touristNav.map(({ to, label, icon }) => (
+                <SidebarLink
+                  key={to}
+                  to={to}
+                  label={label}
+                  icon={icon}
+                  active={isActive(to)}
+                  open={open}
+                  onClick={closeOnMobile}
+                  small
+                />
+              ))}
+            </>
+          )}
+
+          {/* ============ HOST SUB-NAV ============ */}
           {user.role === 'host' && (
             <>
               <div className="my-2 mx-2 border-t border-savanna-100" />
@@ -205,7 +242,7 @@ export default function Sidebar({ open, setOpen }: SidebarProps) {
             </>
           )}
 
-          {/* ADMIN SUB-NAV */}
+          {/* ============ ADMIN SUB-NAV ============ */}
           {user.role === 'admin' && (
             <>
               <div className="my-2 mx-2 border-t border-savanna-100" />
@@ -230,7 +267,7 @@ export default function Sidebar({ open, setOpen }: SidebarProps) {
             </>
           )}
 
-          {/* PUBLIC NAV */}
+          {/* ============ PUBLIC NAV ============ */}
           <div className="my-2 mx-2 border-t border-savanna-100" />
           {publicNav.map(({ to, label, icon }) => (
             <SidebarLink
@@ -245,7 +282,7 @@ export default function Sidebar({ open, setOpen }: SidebarProps) {
           ))}
         </nav>
 
-        {/* Role footer — ICON ONLY (no emoji) */}
+        {/* Role footer */}
         <div
           className={`border-t border-savanna-100 p-2 shrink-0 ${
             open ? '' : 'lg:flex lg:justify-center'

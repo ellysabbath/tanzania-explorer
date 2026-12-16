@@ -113,24 +113,41 @@ export interface Itinerary {
   name: string;
   items: ItineraryItem[];
   createdAt: string;
+  // NEW
+  completed?: boolean;
+  completedAt?: string;
+  rating?: number;          // 1-5
+  review?: string;
+  tripPhoto?: string;       // base64 (optional)
 }
 
 export interface Booking {
   id: string;
-  guideId?: string;       // NEW — review ya guide
-  
-  stayId?: string;        // NEW
-  placeId?: string;       // NEW
-  touristName: string;    // NEW — nani ali-book
-  touristEmail: string;   // NEW
+  guideId?: string;
+  stayId?: string;
+  placeId?: string;
+  touristName: string;
+  touristEmail: string;
   date: string;
   people: number;
   budget: BudgetLevel;
   total: number;
-  status: 'pending' | 'confirmed' | 'cancelled';
+  // NEW
+  commission: number;        // 3% of total
+  netAmount: number;         // total - commission (guide receives this)
+  commissionRate: number;    // 0.03
+  status: 'pending' | 'confirmed' | 'completed' | 'cancelled';
   qrCode: string;
-  createdAt: string;      // NEW
+  createdAt: string;
 }
+
+// Add to PaymentMethod — already has 'cash', 'mpesa', etc.
+// Add a special direction for commissions:
+export type PlatformTransactionType =
+  | 'guide_commission'
+  | 'stay_commission'
+  | 'property_fee'
+  | 'topup';
 
 export interface User {
   id: string;
@@ -182,6 +199,31 @@ export interface UserDevice {
   lastSeen: string;          // ISO
   isCurrent?: boolean;
   deviceId: string;          // fingerprint
+}
+
+export type TouristTransactionType =
+  | 'topup'          // money in
+  | 'booking'        // money out (tour booking)
+  | 'refund'         // money in (refund)
+  | 'fee';           // money out (service fee)
+
+export interface TouristTransaction {
+  id: string;
+  touristId: string;
+  touristName: string;
+  touristEmail: string;
+  type: TouristTransactionType;
+  amount: number;               // positive USD
+  direction: 'in' | 'out';
+  method: PaymentMethod;
+  reference: string;
+  invoiceNumber: string;
+  timestamp: string;            // ISO
+  year: number;
+  status: PaymentStatus;
+  description: string;          // e.g. "Tour booking · Serengeti Safari"
+  relatedId?: string;           // booking/guide/stay ID
+  notes?: string;
 }
 
 export type PaymentDirection = 'out' | 'in';
